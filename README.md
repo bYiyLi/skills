@@ -11,7 +11,6 @@
 | 编写或评审 Skill | [skill-authoring-spec](skills/skill-authoring-spec/SKILL.md) | Skill 合同 guidance，与提示词规范共用 |
 | 开发、修复、评审软件项目，或维护需求、设计、计划、使用文档与 AGENTS | [develop-software](skills/develop-software/SKILL.md) | 通用工程工作流；按请求范围和包内条件资源执行 |
 | ChatGPT Web 通过 Nexum 访问环境、配置 Project 或发现/安装 Skill | [nexum-chatgpt-development](skills/nexum-chatgpt-development/SKILL.md) | 场景 guidance；宿主持有开发结果，不重复通用流程 |
-| 通过 Nexum 控制用户本地浏览器状态 | [nexum-browser](skills/nexum-browser/SKILL.md) | Browser Runtime capability，不接管代码修改或上层任务 |
 | 运营 Nexum 增长、渠道、社区和用户转化 | [nexum-operations](skills/nexum-operations/SKILL.md) | 运营工作流；产品开发仍由开发工作流负责 |
 
 需求定义产品承诺，设计定义技术合同，计划安排工作与验收，指南说明使用，日志记录历史。
@@ -24,6 +23,12 @@
 Web 软件开发使用 `nexum-chatgpt-development` 与实际可读的 `develop-software` 配套；
 只连接环境、查看原始状态或维护 Project Instructions 可以只用 Nexum 包。完整开发安装
 应验证两个包及当前任务所需资源；通用开发包本身不依赖 Nexum。包名不会触发自动安装。
+
+## 插件分发
+
+[plugins/](plugins/README.md) 提供通用开发规范与 Nexum 开发配套的独立构建入口。
+两个包从现有 Skill 源码生成，不重复维护通用规范；默认不包含私人应用绑定。
+许可、安装与验证边界见该目录说明。
 
 ## 维护验证
 
