@@ -176,7 +176,8 @@ export async function sessionSnapshot(root: string, located: Located, id: string
   const turnRecords:TurnRecord[]=[];
   const turnModels=new Map<string,string>();
   const contextLines=new Set<number>();
-  let nativeId: string | null = null, title: string | null = null, createdAt: string | null = null, updatedAt: string | null = null;
+  let nativeId: string | null = null, createdAt: string | null = null, updatedAt: string | null = null;
+  const title: string | null = located.title;
   let codexVersion: string | null = null, model: string | null = null;
   const models = new Set<string>();
   let records = 0, omitted = 0;
@@ -198,7 +199,6 @@ export async function sessionSnapshot(root: string, located: Located, id: string
       const next = string(p.id);
       if (nativeId && next && next !== nativeId) fail("SESSION_ID_CONFLICT", "Conflicting native session IDs.");
       nativeId = next ?? nativeId;
-      title = string(p.title) ?? title;
       createdAt = time(p.timestamp) ?? createdAt;
       codexVersion = identifier(p.cli_version) ?? codexVersion;
       if(typeof p.base_instructions==="string")contextLines.add(index+1);
@@ -253,7 +253,7 @@ export async function sessionSnapshot(root: string, located: Located, id: string
     if (row.type === "event_msg") {
       if(p.type==="token_count"&&plain(p.info))turnRecords.push({line:index+1,kind:"legacy",time:timestamp,turnId:string(p.turn_id),model:null,effort:null,responseId:null,usage:usageOf(p.info.last_token_usage),turnUsage:null,threadUsage:usageOf(p.info.total_token_usage)});
       const native=nativeToolEvent(p,index+1,timestamp);if(native){if(native.mcpName)nativeMcpNames.set(native.callId,native.mcpName);toolDetails.set(native.callId,mergeToolDetails(toolDetails.get(native.callId),native.data));nativeOnly.push({callId:native.callId,entry:{...base,type:native.finish?"result":"tool",label:native.name,callId:native.callId,text:native.body}});omitted++;continue;}
-      if (p.type === "thread_name_updated") {title=string(p.thread_name)??title;omitted++;continue;}
+      if (p.type === "thread_name_updated") {omitted++;continue;}
       const labels: Record<string,string> = {task_started:"任务开始",task_complete:"任务完成记录",turn_aborted:"轮次中止记录",error:"错误记录"};
       const kind=typeof p.type==="string"?p.type:"";
       if (Object.hasOwn(labels,kind)) {

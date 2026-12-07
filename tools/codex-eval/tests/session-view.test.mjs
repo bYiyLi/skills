@@ -5,6 +5,7 @@ import { once } from "node:events";
 import os from "node:os";
 import path from "node:path";
 import { zstdCompressSync } from "node:zlib";
+import { DatabaseSync } from "node:sqlite";
 import { serve } from "@hono/node-server";
 import { createWebApp } from "../dist/server/index.js";
 
@@ -14,16 +15,23 @@ const row=(type,payload)=>({timestamp:stamp,type,payload});
 const lines=rows=>rows.map(x=>JSON.stringify(x)).join("\n")+"\n";
 const msg=(role,text,extra={})=>row("response_item",{type:"message",role,content:[{type:role==="user"?"input_text":"output_text",text}],...extra});
 const url="/api/workspaces/demo/sessions/"+id;
+function setNativeThread(database,id,historyMode,name,title,firstUserMessage,preview=firstUserMessage){
+  database.prepare("UPDATE threads SET history_mode=?,name=?,title=?,first_user_message=?,preview=? WHERE id=?").run(historyMode,name,title,firstUserMessage,preview,id);
+}
 async function fixture(t){
   const root=await mkdtemp(path.join(os.tmpdir(),"codex-eval-session-view-"));
-  t.after(()=>rm(root,{recursive:true,force:true}));
   const ws=path.join(root,"demo");
   const dir=path.join(ws,".codex/sessions"), archive=path.join(ws,".codex/archived_sessions");
   await mkdir(dir,{recursive:true});await mkdir(archive,{recursive:true});await mkdir(path.join(ws,"project"));
   await writeFile(path.join(ws,"workspace.json"),JSON.stringify({name:"demo",desc:"Synthetic session",createdAt:stamp,provider:null,mcp:[]}));
+  const database=new DatabaseSync(path.join(ws,".codex","state_5.sqlite"));
+  database.exec("PRAGMA journal_mode=WAL");
+  database.exec("CREATE TABLE threads (id TEXT PRIMARY KEY, history_mode TEXT NOT NULL, name TEXT, title TEXT NOT NULL, first_user_message TEXT NOT NULL, preview TEXT NOT NULL)");
+  database.prepare("INSERT INTO threads (id,history_mode,name,title,first_user_message,preview) VALUES (?,?,?,?,?,?)").run(id,"paginated","演示会话","首条用户消息","首条用户消息","会话预览");
+  t.after(async()=>{database.close();await rm(root,{recursive:true,force:true});});
   const file=path.join(dir,id+".jsonl");
   const records=[
-    row("session_meta",{id,title:"演示会话",timestamp:stamp,cli_version:"0.174.0",base_instructions:"HIDDEN_BASE"}),
+    row("session_meta",{id,timestamp:stamp,cli_version:"0.174.0",base_instructions:"HIDDEN_BASE"}),
     row("turn_context",{model:"gpt-demo",cwd:"HIDDEN_CWD"}),
     msg("developer","HIDDEN_DEVELOPER"),
     msg("user","HIDDEN_HARNESS",{internal_chat_message_metadata_passthrough:{content_item_kinds:["agents_md.instructions"],content_item_metadata:[{provenance:{type:"agents_md"}}]}}),
@@ -38,7 +46,7 @@ async function fixture(t){
     row("event_msg",{type:"task_complete"}),
   ];
   await writeFile(file,lines(records));
-  return {root,ws,dir,archive,file,records};
+  return {root,ws,dir,archive,file,records,database};
 }
 const request=(app,route,options={})=>app.request("http://127.0.0.1:3210"+route,{...options,headers:{host:"127.0.0.1:3210",...options.headers}});
 test("session projection preserves order, native identity, tool pairs and explicit summary without internal records",async t=>{
@@ -62,6 +70,66 @@ test("session projection preserves order, native identity, tool pairs and explic
   await writeFile(path.join(archive,id+".jsonl.zst"),zstdCompressSync(before));await rm(file);
   const compressed=await (await request(app,url)).json();
   assert.equal(compressed.archived,true);assert.deepEqual(compressed.entries,d.entries);
+});
+test("Codex paginated threads display native name, then fall back to native preview",async t=>{
+  const {root,file,database}=await fixture(t);
+  const prompt="下面是一条很长的首条用户 Prompt，不能作为会话名称显示.";
+  const name="Codex 原生会话名称";
+  setNativeThread(database,id,"paginated",name,prompt,prompt);
+  const before=database.prepare("SELECT history_mode,name,title,first_user_message,preview FROM threads WHERE id=?").get(id);
+  const app=createWebApp(()=>3210,root);
+  const listResponse=await request(app,"/api/workspaces/demo/sessions");assert.equal(listResponse.status,200);
+  const list=await listResponse.json();assert.equal(list.length,1);assert.equal(list[0].title,name);
+  const detail=await (await request(app,url)).json();assert.equal(detail.title,name);
+  await appendFile(file,lines([row("event_msg",{type:"thread_name_updated",thread_name:"不应覆盖原生名称"})]));
+  assert.equal((await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title,name);
+  setNativeThread(database,id,"paginated",null,prompt,prompt,"Codex 原生 preview");
+  const fallback=(await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title;
+  assert.equal(fallback,"Codex 原生 preview");
+  assert.equal((await (await request(app,url)).json()).title,fallback);
+  const after=database.prepare("SELECT history_mode,name,title,first_user_message,preview FROM threads WHERE id=?").get(id);
+  assert.equal(after.history_mode,"paginated");assert.equal(after.name,null);assert.equal(after.title,prompt);assert.equal(after.preview,"Codex 原生 preview");
+  assert.equal(before.name,name);assert.equal(before.title,prompt);assert.equal(before.first_user_message,prompt);
+});
+test("Codex legacy threads prefer a distinct title, then indexed name, then preview",async t=>{
+  const {root,ws,database}=await fixture(t);
+  const prompt="legacy 首条用户消息";
+  setNativeThread(database,id,"legacy",null,"Codex legacy 原生标题",prompt,"legacy preview");
+  const app=createWebApp(()=>3210,root);
+  assert.equal((await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title,"Codex legacy 原生标题");
+  assert.equal((await (await request(app,url)).json()).title,"Codex legacy 原生标题");
+  setNativeThread(database,id,"legacy",null,prompt,prompt,"legacy preview");
+  await writeFile(path.join(ws,".codex","session_index.jsonl"),[
+    JSON.stringify({id,thread_name:"过期的 legacy 索引名称",updated_at:"2026-12-06T07:30:00Z"}),
+    JSON.stringify({id,thread_name:"Codex legacy 索引名称",updated_at:"2026-12-06T09:30:00Z"})
+  ].join("\n")+"\n");
+  assert.equal((await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title,"Codex legacy 索引名称");
+  await rm(path.join(ws,".codex","session_index.jsonl"));
+  assert.equal((await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title,"legacy preview");
+});
+test("codex exec sessions use the native preview when no generated name exists",async t=>{
+  const {root,database}=await fixture(t);
+  const prompt="下面是一条给 Agent 执行的 Prompt：很长的初始指令内容.";
+  setNativeThread(database,id,"paginated",null,prompt,prompt);
+  const app=createWebApp(()=>3210,root);
+  const list=await (await request(app,"/api/workspaces/demo/sessions")).json();
+  assert.equal(list[0].title,prompt);
+  const detail=await (await request(app,url)).json();assert.equal(detail.title,prompt);
+});
+test("Codex legacy threads display threads.title and fall back to session_index.jsonl",async t=>{
+  const {root,ws,database}=await fixture(t);
+  const prompt="legacy 首条用户消息";
+  setNativeThread(database,id,"legacy","不应覆盖 legacy title","Codex legacy 原生标题",prompt);
+  const app=createWebApp(()=>3210,root);
+  assert.equal((await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title,"Codex legacy 原生标题");
+  assert.equal((await (await request(app,url)).json()).title,"Codex legacy 原生标题");
+  setNativeThread(database,id,"legacy","不作为 legacy 回退","",prompt);
+  await writeFile(path.join(ws,".codex","session_index.jsonl"),[
+    JSON.stringify({id,thread_name:"过期的 legacy 索引名称",updated_at:"2026-12-06T07:30:00Z"}),
+    JSON.stringify({id,thread_name:"Codex legacy 索引名称",updated_at:"2026-12-06T09:30:00Z"})
+  ].join("\n")+"\n");
+  assert.equal((await (await request(app,"/api/workspaces/demo/sessions")).json())[0].title,"Codex legacy 索引名称");
+  assert.equal((await (await request(app,url)).json()).title,"Codex legacy 索引名称");
 });
 test("active incomplete tail is not a corrupt complete record; finished malformed records are errors",async t=>{
   const {root,file}=await fixture(t);const app=createWebApp(()=>3210,root);
@@ -223,11 +291,12 @@ test("large plain and compressed sessions retain every timeline entry and full o
 
 
 test("Web isolates corrupt session records while CLI remains strict and safe",async t=>{
-  const {root,file,dir,archive}=await fixture(t);
+  const {root,file,dir,archive,database}=await fixture(t);
   const app=createWebApp(()=>3210,root);
   const badId="00000000-0000-4000-8000-000000000002";
+  database.prepare("INSERT INTO threads (id,history_mode,name,title,first_user_message,preview) VALUES (?,?,?,?,?,?)").run(badId,"legacy",null,"损坏的测试会话","首条用户消息","首条用户消息");
   const broken=path.join(dir,"damaged.jsonl"),unknown=path.join(archive,"unidentified.jsonl"),compressed=path.join(archive,"damaged.jsonl.zst");
-  await writeFile(broken,lines([row("session_meta",{id:badId,title:"损坏的测试会话"})])+"{bad}\n");
+  await writeFile(broken,lines([row("session_meta",{id:badId,title:"损坏的测试会话",timestamp:stamp})])+"{bad}\n");
   await writeFile(unknown,"not json\n");
   await writeFile(compressed,Buffer.from("not zstd"));
   const before=await Promise.all([file,broken,unknown,compressed].map(f=>readFile(f)));

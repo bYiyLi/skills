@@ -5,6 +5,7 @@ import { mkdtemp, mkdir, writeFile, appendFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
 
 let server: ChildProcess;
 let closed: Promise<unknown>;
@@ -12,30 +13,37 @@ let base: string;
 let home: string;
 const stamp = "2026-12-06T12:00:00.000Z";
 
-async function fixture(name: string, records: { id: string; title: string; archived?: boolean }[] = []) {
+async function fixture(name: string, records: { id: string; nativeName: string | null; firstUserMessage?: string; archived?: boolean }[] = []) {
   const workspace = path.join(home, ".codex-eval", name);
   await mkdir(path.join(workspace, "project"), { recursive: true });
   await mkdir(path.join(workspace, ".codex"), { recursive: true });
   await writeFile(path.join(workspace, "workspace.json"), JSON.stringify({
     name, desc: "Synthetic browser test", createdAt: stamp, provider: null, mcp: [],
   }));
+  const database = new DatabaseSync(path.join(workspace, ".codex", "state_5.sqlite"));
+  database.exec("CREATE TABLE threads (id TEXT PRIMARY KEY, history_mode TEXT NOT NULL, name TEXT, title TEXT NOT NULL, first_user_message TEXT NOT NULL, preview TEXT NOT NULL)");
+  const insert = database.prepare("INSERT INTO threads (id,history_mode,name,title,first_user_message,preview) VALUES (?,?,?,?,?,?)");
   for (const record of records) {
+    const firstUserMessage = record.firstUserMessage ?? "合成首条用户消息 " + record.id;
+    insert.run(record.id, "paginated", record.nativeName, firstUserMessage, firstUserMessage, firstUserMessage);
     const dir = path.join(workspace, ".codex", record.archived ? "archived_sessions" : "sessions");
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, record.id + ".jsonl"), JSON.stringify({
       timestamp: stamp, type: "session_meta",
-      payload: { id: record.id, title: record.title, timestamp: stamp, cli_version: "0.174.0" },
+      payload: { id: record.id, title: firstUserMessage, timestamp: stamp, cli_version: "0.174.0" },
     }) + "\n");
   }
+  database.close();
 }
 
 test.beforeAll(async () => {
   home = await mkdtemp(path.join(os.tmpdir(), "codex-eval-sidebar-browser-"));
   await fixture("prompt-test", [
-    { id: "00000000-0000-4000-8000-000000000001", title: "提示词验证" },
-    { id: "00000000-0000-4000-8000-000000000002", title: "历史验证", archived: true },
+    { id: "00000000-0000-4000-8000-000000000001", nativeName: "提示词验证" },
+    { id: "00000000-0000-4000-8000-000000000002", nativeName: "历史验证", archived: true },
   ]);
-  await fixture("skills-test", [{ id: "00000000-0000-4000-8000-000000000003", title: "技能验证" }]);
+  await fixture("skills-test", [{ id: "00000000-0000-4000-8000-000000000003", nativeName: "技能验证" }]);
+  await fixture("exec-test", [{ id: "00000000-0000-4000-8000-000000000004", nativeName: null, firstUserMessage: "下面是一条给 Agent 执行的 Prompt：请执行测试，不要把这句话当作会话名称。" }]);
   await fixture("empty-test");
   const providerRoot = path.join(home, ".codex-eval", "providers");
   for (const name of ["personal", "testing", "custom"]) await mkdir(path.join(providerRoot, name), { recursive: true });
@@ -116,7 +124,7 @@ test.afterAll(async () => {
 
 test("real workspace navigation, independent expansion, session selection and empty content", async ({ page, request }) => {
   const names = await (await request.get(base + "/api/workspaces")).json();
-  expect(names).toEqual([{ name: "empty-test" }, { name: "prompt-test" }, { name: "skills-test" }]);
+  expect(names).toEqual([{ name: "empty-test" }, { name: "exec-test" }, { name: "prompt-test" }, { name: "skills-test" }]);
   const sessions = await (await request.get(base + "/api/workspaces/prompt-test/sessions")).json();
   expect(sessions).toHaveLength(2);
   expect(sessions).toEqual(expect.arrayContaining([
@@ -142,6 +150,19 @@ test("real workspace navigation, independent expansion, session selection and em
   await page.getByRole("button", { name: "展开 empty-test" }).click();
   await expect(page.getByText("暂无会话")).toBeVisible();
   await expect(page.getByRole("main", { name: "内容区" }).getByRole("heading", {name:"提示词验证",exact:true})).toBeVisible();
+});
+
+test("exec sessions display the native preview when no generated name exists", async ({ page }) => {
+  await page.goto(base);
+  await page.getByRole("button", { name: "exec-test", exact: true }).click();
+  await page.getByRole("button", { name: "展开 exec-test" }).click();
+  const row = page.getByRole("button", { name: /下面是一条给 Agent 执行的 Prompt/ });
+  await expect(row).toBeVisible();
+  await expect(row.locator(".nav-label")).toContainText("下面是一条给 Agent 执行的 Prompt");
+  await expect(page.getByRole("button", { name: /未命名会话 · 00000000/ })).toHaveCount(0);
+  const title = await row.locator(".nav-label").innerText();
+  await row.click();
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
 });
 
 test("sidebar can collapse and reopen by keyboard, retains selection and theme", async ({ page }) => {
@@ -466,7 +487,7 @@ test("session evidence reader exposes complete long output, native call fields, 
 
 test("session viewer reads beyond the former file and timeline caps",async({page})=>{
   const id="00000000-0000-4000-8000-000000000099";
-  await fixture("large-session-test",[{id,title:"大型会话测试",archived:true}]);
+  await fixture("large-session-test",[{id,nativeName:"大型会话测试",archived:true}]);
   const file=path.join(home,".codex-eval","large-session-test",".codex","archived_sessions",id+".jsonl");
   const full="x".repeat(8*1024*1024+1024)+"BROWSER_LARGE_END";
   const records=[
@@ -495,7 +516,7 @@ test("session viewer reads beyond the former file and timeline caps",async({page
 test("empty credentials, damaged sibling sessions and namespaced MCP calls remain accurately visible",async({page})=>{
   const id="00000000-0000-4000-8000-000000000097";
   const badId="00000000-0000-4000-8000-000000000098";
-  await fixture("review-accuracy-test",[{id,title:"正常会话验收"},{id:badId,title:"损坏会话验收"}]);
+  await fixture("review-accuracy-test",[{id,nativeName:"正常会话验收"},{id:badId,nativeName:"损坏会话验收"}]);
   const dir=path.join(home,".codex-eval","review-accuracy-test",".codex","sessions");
   const rows=[
     {type:"response_item",payload:{type:"message",role:"user",content:[{type:"input_text",text:"检查正常会话"}]}},
