@@ -24,10 +24,15 @@ intentionally valid choices are not defects. Keep required details, including
 those supplied by context; do not invent a missing-input error when the input exists.
 
 Check reachable missing, invalid, conflicting, denied and interrupted dependencies.
+When a fallback allows continuation, preserve the distinction between a failed or
+unknown input and a valid empty/default result wherever later decisions depend on it.
 For side effects, distinguish known failure from unknown outcome before specifying
 retries. Pair a demonstrated failure with a nearby valid case; a fix must close
-the former without prohibiting the latter. Validate the result after trimming,
-not merely the longer draft it came from.
+the former without prohibiting the latter. Check the proposed correction against
+the same failing state: clearer wording that still permits the cited wrong action
+is not a fix. If that behavior may be intentional and the requirements do not settle
+it, present the conditional alternative and the unresolved decision. Validate the
+result after trimming, not merely the longer draft it came from.
 
 Report findings with location, consequence, minimum correction and evidence level.
 With none, state scope and unverified claims. Review-only ends with that report.

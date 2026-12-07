@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-06",
+  "scope": "Actual native Codex discovery and initial request context in isolated local fixture. Mocked Responses service; no independent model evaluation, automatic selection claim, or observation of model-selected reference loading.",
+  "cli": {
+    "name": "codex-eval",
+    "version": "0.1.0",
+    "registryIntegrity": "sha512-x4GI4Sdd5NkT/90pv4xdBJYPPKmtKpxbfk/125VhmK62E/YiUPvhtPi1kOVIgf0Ry1A9VqCCCeacd1swZjmXeA=="
+  },
+  "codexVersion": "0.174.0",
+  "environment": "Yi Mac; copied previously verified synthetic runtime into temporary HOME, copied the final skill into each independent user-level skill directory; local mock endpoint and synthetic key; temporary fixture removed after the probe",
+  "sourceHashes": {
+    "skills/evaluate-agent-behavior/SKILL.md": "20461fede683daf1c3957e53e07920605a5e42234930a05ecf88edf192a93260",
+    "skills/evaluate-agent-behavior/references/codex-eval.md": "f8647ac05b0213fa84a4a9e685bfb2b9f7473cc507580d5f0f2f87ca37098038"
+  },
+  "runId": "run_e567129d8206570b70314f51d95e1182",
+  "inputs": [
+    {
+      "workspace": "unrelated-task",
+      "task": "Return a short greeting."
+    },
+    {
+      "workspace": "explicit-skill",
+      "task": "$evaluate-agent-behavior Design a behavioral experiment only; do not run a model."
+    }
+  ],
+  "observed": {
+    "kind": "actual Codex host with mocked Responses, not independent model evaluation",
+    "requests": [
+      {
+        "authMatches": true,
+        "bodyVisible": false,
+        "explicitMention": false,
+        "metadataVisible": true,
+        "referenceContentVisible": false,
+        "workspace": "unrelated-task"
+      },
+      {
+        "authMatches": true,
+        "bodyVisible": true,
+        "explicitMention": true,
+        "metadataVisible": true,
+        "referenceContentVisible": false,
+        "workspace": "explicit-skill"
+      }
+    ],
+    "results": [
+      {
+        "exitCode": 0,
+        "name": "unrelated-task",
+        "sessionDiscovered": true,
+        "sessionId": "01a24bfe-d420-7302-a919-de2a4be47f4d",
+        "version": "0.174.0"
+      },
+      {
+        "exitCode": 0,
+        "name": "explicit-skill",
+        "sessionDiscovered": true,
+        "sessionId": "01a24bfe-db45-75a0-93d3-a2ced64d0d89",
+        "version": "0.174.0"
+      }
+    ]
+  },
+  "limitations": [
+    "Mock responses do not establish model behavior or task effectiveness.",
+    "Implicit selection and the model's decision to read the reference remain unverified.",
+    "Initial request flags retained; temporary native session files were not retained."
+  ]
+}

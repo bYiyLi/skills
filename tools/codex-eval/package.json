@@ -1,0 +1,55 @@
+{
+  "name": "codex-eval",
+  "version": "0.1.0",
+  "description": "Manage isolated Codex evaluation workspaces",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "codex-eval": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "npm run build:server && npm run build:web",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build",
+    "build:server": "tsc -p tsconfig.json",
+    "typecheck:web": "tsc -p web/tsconfig.json",
+    "build:web": "npm run typecheck:web && vite build --config web/vite.config.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "test:web": "npm run build && playwright test --config web/playwright.config.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "commander": "15.1.0",
+    "hono": "4.13.23",
+    "smol-toml": "1.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@radix-ui/react-collapsible": "1.2.2",
+    "@radix-ui/react-slot": "1.5.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.88.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

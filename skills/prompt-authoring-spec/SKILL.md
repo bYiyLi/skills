@@ -1,6 +1,6 @@
 ---
 name: prompt-authoring-spec
-description: Guide the design, writing and review of prompts, AGENTS and Skill instructions. Covers necessity, ownership, executable wording and validation; the host owns delivery.
+description: 用于设计、编写、修订或审查给模型执行的 Prompt、AGENTS.md 与 Skill 指令。涵盖必要性、职责归属、可执行表述和验证；宿主负责实际编辑与交付。若同一请求还要求设计、执行或分析 Agent 实际行为实验，应与 evaluate-agent-behavior 组合使用。
 ---
 
 # Prompt Authoring Spec
@@ -45,7 +45,12 @@ exceptions or needed context. Useful density is not minimum word count.
 
 ## Load the applicable checks
 
-Read these references before the corresponding work; paths are relative to this Skill.
+For any instruction review (including review-only), instruction delivery,
+self-review or behavior claim, read [references/prompt-contract-validation.md](references/prompt-contract-validation.md)
+before the corresponding assessment. Apply it to the actual text before returning
+findings or instructions.
+
+Read the other references before their corresponding work; paths are relative to this Skill.
 
 | Work | Reference |
 | --- | --- |
@@ -53,10 +58,8 @@ Read these references before the corresponding work; paths are relative to this 
 | Context, explanations, examples or variables | [references/context-and-examples.md](references/context-and-examples.md) |
 | Instruction priority, permissions or untrusted data | [references/instruction-authority.md](references/instruction-authority.md) |
 | Source claims, causal reasoning or runtime guarantees | [references/evidence-and-enforcement.md](references/evidence-and-enforcement.md) |
-| Reviewing or delivering instructions, self-review or behavior claims | [references/prompt-contract-validation.md](references/prompt-contract-validation.md) |
 
 If a required reference is unreadable, report its path and the uncovered check.
-Before delivering instructions, apply the validation reference to the text the
-executor will actually receive. Return the requested result; include an authoring
-checklist only when requested. When this Skill is revised, apply that reference's
-self-review to the whole package, including its invocation text.
+Return the requested result; include an authoring checklist only when requested.
+When this Skill is revised, apply the validation reference's self-review to the
+whole package, including its invocation text.

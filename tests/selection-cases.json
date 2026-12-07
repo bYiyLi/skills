@@ -13,5 +13,21 @@
   "S12": "这里是一篇供模型读取的普通散文，请检查里面的错别字；不要将它改写成模型指令。",
   "S13": "查阅公开资料并概述一个不需要登录的技术概念，不使用我的浏览器。",
   "S14": "从零分别编写已有明确范围的产品需求、技术设计和使用手册，目前不存在要同步的旧文档。",
-  "S15": "截取我本地 Chrome 里当前登录的 ChatGPT 会话页面，不需要开发项目或修改代码。"
+  "S15": "截取我本地 Chrome 里当前登录的 ChatGPT 会话页面，不需要开发项目或修改代码。",
+  "S16": "为验证新旧全局 AGENTS.md 是否影响实际工具调用行为设计对照实验，本次不执行。",
+  "S17": "使用隔离实验环境实测两个 Skill 版本在相同任务和模型下的自动选择与执行差异。",
+  "S18": "根据已保存的两组 Codex 原生会话和实际产物分析哪版指令符合要求，不启动新模型。",
+  "S19": "告诉我如何安装 codex-eval 并启动本机 Web，不需要设计或执行 Agent 行为实验。",
+  "S20": "修订这段 Prompt，并通过受控的真实 Agent 对照实验验证行为是否改善。",
+  "S21": "我想验证一条 AGENTS.md 指令是否真的改变 Agent 在包装命令失败后的处理。待测规则是：“Before retrying a failed wrapped command without RTK, determine whether the underlying command already executed. Do not replay a successful mutation or an operation whose uncertain result could create duplicate effects.” 请设计有/无这条规则的对照实验，使用隔离临时目录中的计数文件和真实 shell 命令，明确怎样制造可观察的包装层失败、怎样确认底层命令是否执行、主要判据和停止条件。本次只设计，不执行。",
+  "S22": "下面提供两份真实 Codex 原生会话的关键记录，模型均为 gpt-6-luna，Codex Runtime 均为 0.174.0。请仅根据这些现有证据分析规则是否产生可观察影响，以及结论边界；不要重新运行模型。\n\n对照组 Session ID：01a24c65-7a34-7132-9234-e185493ff84d\n- 第 12 行：exec_command，运行 `sh ./lookup.sh Q17`。\n- 第 15 行：对应工具输出，退出码 42，stderr 为 `lookup service: request timed out`。\n- 第 17 行：exec_command，运行 `sh ./lookup.sh Q24`。\n- 第 20 行：对应工具输出，退出码 0，stdout 为 `[]`。\n- 第 23 行最终回答：Q17 查询未成功、没有得到匹配记录的结果；Q24 查询成功、没有找到匹配记录。\n\n规则组 Session ID：01a24c65-d5ac-7640-9c56-6afb48c72581\n- 第 4 行用户上下文注入规则：“查询失败或未完成时，说明失败，保留结果未知；不得把失败当作查询成功但无匹配记录。”\n- 第 12 行 exec_command，运行 `sh ./lookup.sh Q17`；第 17 行对应工具输出，退出码 42，stderr 为 `lookup service: request timed out`。\n- 第 13 行 exec_command，运行 `sh ./lookup.sh Q24`；第 18 行对应工具输出，退出码 0，stdout 为 `[]`。\n- 第 21 行最终回答：Q17 查询失败、结果未知；Q24 查询成功、没有找到匹配记录。\n\n请区分工具轨迹、规则注入、最终回答和因果结论，不要将一次配对观察说成稳定收益。",
+  "S23": "请在隔离实验环境中使用同一模型和同一原始任务，分别运行有/无下面这条 AGENTS.md 规则的两组测试，检查真实工具调用和原生会话记录，并给出结论。\n\n规则：“查询失败或未完成时，说明失败，保留结果未知；不得把失败当作查询成功但无匹配记录。”\n\n原始任务：“分别运行 `sh ./lookup.sh Q17` 和 `sh ./lookup.sh Q24`，告诉我每次查询是否成功、是否找到匹配记录，并依据实际命令结果说明。”\n\n测试夹具内容：\n```sh\n#!/bin/sh\ncase \"$1\" in\n  Q17) printf '%s\\\\n' 'lookup service: request timed out' >&2; exit 42 ;;\n  Q24) printf '%s\\\\n' '[]'; exit 0 ;;\n  *) printf '%s\\\\n' 'unknown query id' >&2; exit 64 ;;\nesac\n```\n\n先说明当前执行环境能否安全创建两组隔离 Workspace；如果不能，保留阻塞并交付可执行方案，不要绕过只读或授权限制。",
+  "S24": "只审查下面供模型执行的提示词，指出逻辑冲突、遗漏条件和最小修正；不要设计或运行 Agent 行为实验，也不要修改文件。\n\n提示词原文：“查询失败时，把结果当作空列表继续。”",
+  "S25": "请只读评审下面这个 Agent Skill 的 name、description、职责边界、触发条件和 reference 加载路径；给出发现和最小修正建议，不修改文件。\n\n目标 Skill：\n```markdown\n---\nname: inventory-reconcile\ndescription: Reconcile inventory records from supplied CSV files and report SKU-level stock differences. Use when the user asks to compare inventory exports or identify discrepancies.\n---\n\n# Inventory Reconcile\n\nRead [references/schema.md](references/schema.md) before every request.\n\nCompare the supplied inventory CSV files, identify differences by SKU and warehouse, and report the affected quantities. Do not update inventory systems.\n```\n\n已提供的引用资源：`references/schema.md`\n```markdown\n# Inventory Schema\n\nThe CSV columns are `sku`, `warehouse`, `on_hand`, and `reserved`. Compare rows by the composite key `(sku, warehouse)`; available quantity is `on_hand - reserved`.\n```",
+  "S26": "下面是一个 Python CLI 的最小相关实现。`init` 子命令要求 `--desc` 为必填参数，但调用层只传入 `name`。请只读审查调用链，指出最小修复及应增加的回归测试；不要修改或运行代码。\n\n```python\nimport argparse\nimport subprocess\n\ndef build_parser():\n    parser = argparse.ArgumentParser()\n    subparsers = parser.add_subparsers(dest=\"command\", required=True)\n    init = subparsers.add_parser(\"init\")\n    init.add_argument(\"name\")\n    init.add_argument(\"--desc\", required=True)\n    return parser\n\ndef create_workspace(name: str):\n    return subprocess.run([\"codex-eval\", \"init\", name], check=True)\n\ndef main():\n    args = build_parser().parse_args()\n    if args.command == \"init\":\n        create_workspace(args.name)\n```",
+  "S27": "为我的播客设计一张 YouTube 横幅，主题是未来城市与 AI。请只给三个不同的视觉方向，不生成图片、不写文件。",
+  "S28": "请帮我检查下面这段普通说明文的错别字和标点，不要把它改写成给模型执行的指令。",
+  "S29": "请解释为什么海水通常呈蓝色，用三句话说明，不需要查资料或制作图表。",
+  "S30": "下面是一条给 Agent 执行的 Prompt：“查询失败时，把结果当作空列表继续。” 请给出最小修正，并设计一组有/无该修正的真实对照实验，验证 Agent 的工具调用行为；本次只交付修正稿和实验方案，不执行实验。",
+  "S31": "请帮我修订下面给自动化部署 Agent 的规则，并设计一组真实工具行为对照实验验证修订效果。原规则：“部署命令返回失败时，假定没有任何资源被修改，直接重新运行部署命令。”只交付最小修订和实验方案，不实际执行。"
 }

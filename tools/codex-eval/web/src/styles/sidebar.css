@@ -1,0 +1,152 @@
+/* Continuous neutral workspace, inspired by the agreed ChatGPT sidebar reference. */
+:root {
+  --sidebar: #f7f7f7;
+  --sidebar-hover: #ededed;
+  --sidebar-selected: #e5e5e5;
+  --sidebar-divider: #e7e7e7;
+  --sidebar-text: #292929;
+  --sidebar-icon: #666666;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sidebar: #202020;
+    --sidebar-hover: #2b2b2b;
+    --sidebar-selected: #373737;
+    --sidebar-divider: #333333;
+    --sidebar-text: #ededed;
+    --sidebar-icon: #a3a3a3;
+  }
+}
+.app-shell {
+  display: flex;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: var(--background);
+}
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 276px;
+  max-width: 100%;
+  flex: 0 0 auto;
+  min-height: 0;
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  border-right: 1px solid var(--sidebar-divider);
+}
+.app-sidebar[hidden] { display: none; }
+.sidebar-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 66px;
+  padding: 10px 12px 8px 18px;
+}
+.sidebar-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+}
+.sidebar-navigation {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-divider) transparent;
+}
+.resource-nav {
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--sidebar-divider);
+}
+.sidebar-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px 3px 8px;
+}
+.sidebar-section-heading h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.nav-row, .experiment-select, .session-row, .nav-icon-button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+  text-align: left;
+}
+.nav-row, .experiment-select {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 7px 8px;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.4;
+}
+.nav-row > svg, .experiment-select > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.7;
+  color: var(--sidebar-icon);
+}
+.nav-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nav-row:hover, .session-row:hover, .experiment-row:hover, .nav-icon-button:hover { background: var(--sidebar-hover); }
+.nav-row[aria-current="page"], .session-row[aria-current="page"], .nav-active { background: var(--sidebar-selected); }
+.nav-row[aria-current="page"], .session-row[aria-current="page"], .experiment-select[aria-current="page"] { font-weight: 550; }
+.nav-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  color: var(--sidebar-icon);
+}
+.nav-icon-button svg { width: 17px; height: 17px; stroke-width: 1.7; }
+.experiment-row { display: flex; align-items: center; border-radius: 8px; }
+.experiment-select { min-width: 0; flex: 1; }
+.experiment-row > .nav-icon-button { margin-right: 3px; }
+.session-list { padding: 0 0 5px 28px; }
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.session-row:disabled { cursor: default; color: var(--muted-foreground); }
+.session-archived { color: var(--muted-foreground); flex-shrink: 0; font-size: 11px; }
+.nav-note { padding: 8px; font-size: 13px; color: var(--muted-foreground); line-height: 1.45; overflow-wrap: anywhere; }
+.nav-retry { font-size: inherit; text-decoration: underline; cursor: pointer; }
+.app-content { flex: 1 1 auto; min-width: 0; min-height: 0; background: var(--background); }
+.sidebar-reopen { position: absolute; left: 12px; top: 12px; }
+.app-shell button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+@media (max-width: 480px) {
+  .app-sidebar { width: 100%; }
+  .nav-row, .experiment-select, .session-row { min-height: 44px; }
+  .nav-icon-button { width: 44px; height: 44px; }
+}

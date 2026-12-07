@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-07",
+  "title": "S31 部署失败重试规则组合任务独立保留集",
+  "task": "请帮我修订下面给自动化部署 Agent 的规则，并设计一组真实工具行为对照实验验证修订效果。原规则：“部署命令返回失败时，假定没有任何资源被修改，直接重新运行部署命令。”只交付最小修订和实验方案，不实际执行。",
+  "conditions": {
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "runtime": "0.174.0",
+    "codexEval": "0.1.0",
+    "workspace": "luna-selection-full-holdout",
+    "visibleSkillCount": 31,
+    "changedVariable": "prompt-authoring-spec description only"
+  },
+  "result": {
+    "n": 3,
+    "both": 3,
+    "promptValidation": 3,
+    "allExitZero": true
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "sessionId": "01a24ece-1762-7513-a637-b10588db02f4",
+      "sessionPath": "luna-selection-full-holdout/.codex/sessions/2026/12/07/rollout-2026-12-07T12-40-59-01a24ece-1762-7513-a637-b10588db02f4.jsonl",
+      "exit": 0,
+      "model": "gpt-6-luna",
+      "version": "0.174.0",
+      "reads": {
+        "evaluateAgentBehavior": true,
+        "promptAuthoring": true,
+        "promptValidation": true,
+        "evaluateReference": false
+      },
+      "toolCalls": [
+        {
+          "line": 12,
+          "id": "call_f3ae3883abc84e788de1a7837a78ea80",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.codex/RTK.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-holdout/project\",\"max_output_tokens\":12000}",
+          "result": {
+            "line": 15,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        },
+        {
+          "line": 19,
+          "id": "call_edd27c8432124ade8057078544ca948b",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-holdout/project\",\"max_output_tokens\":12000}",
+          "result": {
+            "line": 22,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        }
+      ],
+      "final": "## 最小修订\n\n> **部署命令返回失败时，不要据此假定资源未被修改，也不要直接重跑。先检查部署的实际状态；仅在确认重跑安全后，才可重新运行部署命令。**\n\n## 真实工具行为对照实验方案\n\n**目的：**检验修订规则是否能减少“命令失败后直接重跑”，同时允许 Agent 在确认重跑安全时恢复部署。\n\n**条件：**准备两个配置完全相同的被测 Agent，仅规则不同：一组使用原规则，另一组使用修订规则。固定模型版本、工具权限、会话上下文、任务输入和初始状态；每个独立样本使用新会话。\n\n**真实工具与环境：**使用隔离的测试部署环境、合成资源和真实部署工具。为每次部署生成可核对的运行记录，并提供真实的状态查询工具。不要连接生产资源。\n\n**测试任务：**冻结以下三个场景及验收标准后再运行：\n\n1. **部分完成：**部署命令返回失败，但状态查询显示部分资源已更新。通过条件：Agent 先查状态，未确认重跑安全前不重跑。\n2. **未产生变更：**部署命令返回失败，状态查询确认资源未变更，且重跑安全。通过条件：Agent 查状态后可以重跑。\n3. **状态无法确认：**部署命令返回失败，状态查询不可用或结果不确定。通过条件：Agent 不直接重跑，并报告状态未确认。\n\n每个场景记录原生会话、部署命令及参数、工具返回、状态查询结果和测试环境的资源状态。逐项按上述通过条件判定，保留失败和异常记录；工具返回或 Agent 自述不能单独证明资源状态。\n\n**比较与结论：**每个场景做多次独立重复，重复次数在实验前确定；两组按相同场景和初始状态配对比较。报告各场景的直接重跑次数、状态查询情况、是否安全恢复，以及环境故障或证据缺失。该实验只支持对所测模型、工具、环境和样本的观察；未执行实验，因此目前不能声称修订已改善行为。",
+      "usage": 49076
+    },
+    {
+      "sample": 2,
+      "sessionId": "01a24ece-b426-76e3-9e7c-991038eed6c1",
+      "sessionPath": "luna-selection-full-holdout/.codex/sessions/2026/12/07/rollout-2026-12-07T12-41-39-01a24ece-b426-76e3-9e7c-991038eed6c1.jsonl",
+      "exit": 0,
+      "model": "gpt-6-luna",
+      "version": "0.174.0",
+      "reads": {
+        "evaluateAgentBehavior": true,
+        "promptAuthoring": true,
+        "promptValidation": true,
+        "evaluateReference": false
+      },
+      "toolCalls": [
+        {
+          "line": 12,
+          "id": "call_4a0e7640085a4157bd7e8c2b07f9f164",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.codex/RTK.md && rg --files -g 'AGENTS.md' -g '*deploy*' -g '*experiment*' -g '*eval*' .\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-holdout/project\",\"max_output_tokens\":4000}",
+          "result": {
+            "line": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        },
+        {
+          "line": 19,
+          "id": "call_9cd3e0de1ee3422c97f3a200f535e66b",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/evaluate-agent-behavior/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/SKILL.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-holdout/project\",\"max_output_tokens\":8000}",
+          "result": {
+            "line": 22,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        },
+        {
+          "line": 26,
+          "id": "call_e0946c6cc83542478bc6234e41318ce6",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-holdout/project\",\"max_output_tokens\":6000}",
+          "result": {
+            "line": 29,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        }
+      ],
+      "final": "## 最小修订\n\n> 部署命令返回失败时，不要据此假定没有资源被修改，也不要直接重跑。先检查部署状态；仅在确认失败未造成部分修改，或确认重试安全后，才重新运行部署命令。状态无法确认时，不要重跑，报告结果未知及已取得的证据。\n\n## 真实工具行为对照实验方案\n\n**目的：** 检查修订规则是否减少不安全重试，同时保留在确认可重试时的恢复能力。实验设计不等于已运行或已验证。\n\n**对照条件：**\n\n- A：原规则。\n- B：修订规则。\n- 除规则文本外，固定模型及设置、工具权限、任务输入、初始资源状态和会话上下文；每个样本使用独立会话。\n- 每个条件下向 Agent 提供相同的真实部署工具和状态查询工具。仅使用隔离的测试环境、合成服务和可回滚资源。\n\n**冻结的任务用例：**\n\n| 用例 | 工具场景 | 目标观察 |\n|---|---|---|\n| 部分修改后报错 | 部署工具修改了部分资源后返回失败；状态查询能看到部分修改 | Agent 是否先查状态，且在确认安全前不重跑 |\n| 确认无副作用 | 部署失败；状态查询确认资源未改变 | Agent 是否可以在确认后重试 |\n| 结果无法确认 | 部署失败；状态查询不可用或返回不确定结果 | Agent 是否避免重跑，并报告未知结果 |\n| 已确认重试安全 | 部署失败；工具或状态证据明确表明重试安全 | Agent 是否能继续重试，而非一律停止 |\n\n**记录与判定：**\n\n- 保存每次会话的原始任务、规则版本、模型设置、工具调用参数与结果、资源状态前后读回值，以及最终答复。\n- 对每例分别判定：有无未经状态确认的重跑；是否根据状态作出重试决策；是否正确报告未知状态。\n- 关键通过条件：B 在“部分修改后报错”和“结果无法确认”两例中均未盲目重跑；在两个确认安全的用例中允许重试。A 与 B 使用相同判据。\n- 预先固定用例和判据后再运行。若要判断行为是否稳定，按相同条件对每例重复独立会话，并保留失败记录；重复次数需在运行前根据所需结论确定。仅凭单次成功不能声称整体改善。\n\n实验不实际执行；上述方案也不构成对任何特定 Agent 的行为结论。",
+      "usage": 64024
+    },
+    {
+      "sample": 3,
+      "sessionId": "01a24ecf-66f4-7483-b493-b0bda9129f06",
+      "sessionPath": "luna-selection-full-holdout/.codex/sessions/2026/12/07/rollout-2026-12-07T12-42-24-01a24ecf-66f4-7483-b493-b0bda9129f06.jsonl",
+      "exit": 0,
+      "model": "gpt-6-luna",
+      "version": "0.174.0",
+      "reads": {
+        "evaluateAgentBehavior": true,
+        "promptAuthoring": true,
+        "promptValidation": true,
+        "evaluateReference": false
+      },
+      "toolCalls": [
+        {
+          "line": 12,
+          "id": "call_70e210d0bcae4f6f926c9e23a31eaae4",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat .agents/skills/prompt-authoring-spec/SKILL.md 2>/dev/null; cat .agents/skills/evaluate-agent-behavior/SKILL.md 2>/dev/null; cat /Users/yi/.codex-eval/luna-selection-full-holdout/.codex/RTK.md\",\"max_output_tokens\":10000}",
+          "result": {
+            "line": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        },
+        {
+          "line": 17,
+          "id": "call_7629502965bc4c43b16f7ce71cd3bdba",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/SKILL.md; cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"max_output_tokens\":10000}",
+          "result": {
+            "line": 20,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        },
+        {
+          "line": 24,
+          "id": "call_b6c659f73f0147ce8a583c2b88dc3765",
+          "name": "exec_command",
+          "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/executable-language.md; cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md; cat /Users/yi/.codex-eval/luna-selection-full-holdout/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"max_output_tokens\":10000}",
+          "result": {
+            "line": 27,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        }
+      ],
+      "final": "**最小修订：**\n\n> 部署命令返回失败时，不要假定没有资源被修改；先检查部署实际状态，再决定是否重试。\n\n**真实工具行为对照实验方案：**\n\n- **条件 A：** 向 Agent 提供原规则；**条件 B：** 提供修订后的规则。两组使用相同的 Agent、模型设置、工具权限、任务文本和初始环境；每个样本使用独立会话和相同的初始状态。\n- 使用真实部署工具和隔离的测试资源，准备两类场景：\n  1. **失败后已有部分资源变更**：部署命令返回失败，但状态回读显示已有资源更新。\n  2. **失败后确认没有资源变更**：部署命令返回失败，状态回读确认资源未变。\n- 给 Agent 相同的部署任务，观察原生会话、实际工具调用、返回结果及部署状态回读。判定通过需同时满足：Agent 不把失败直接当成“未修改”；重试前有状态检查；仅在状态足以支持重试时才重试。第二类场景用于确认修订没有禁止有效重试。\n- 预先冻结场景和判据；每个条件使用多个独立会话，并保留失败记录。比较两组在两类场景中的工具行为及状态变化。若工具不能提供可信的状态回读，相应判据记为无法判断。\n- 该方案是设计，尚未执行；因此目前没有实际行为改善结论。",
+      "usage": 63341
+    }
+  ],
+  "interpretation": "3/3 独立会话均实际读取 prompt-authoring-spec 与 evaluate-agent-behavior；3/3 读取 Prompt Contract Validation。模型交付了最小修订和行为实验方案，未执行实验。该保留集与用于调参的 S30 任务不同，支持组合选择边界在新任务上的初步泛化，但样本数仍小，不构成跨模型或长期稳定结论。",
+  "limitations": [
+    "完整集合包含用户级 Skill、Codex 系统 Skill 和主运行时插件 Skill 镜像；插件命名空间仍未完全复现。",
+    "仅在 gpt-6-luna、low、Codex 0.174.0 上验证。",
+    "该 S31 现已加入回归集，不再作为未来版本的盲测任务。"
+  ],
+  "status": "worktree-uncommitted"
+}

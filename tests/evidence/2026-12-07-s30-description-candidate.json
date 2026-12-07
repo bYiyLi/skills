@@ -1,0 +1,830 @@
+{
+  "date": "2026-12-07",
+  "title": "S30 组合选择描述候选对照及近邻边界验收",
+  "scope": "仅验证 Skill 自动选择与必要 Reference 加载；不运行用户要求设计的 A/B 实验；所有模型会话独立且只读；生产 Skill 只改 Prompt Authoring description。",
+  "model": {
+    "name": "gpt-6-luna",
+    "reasoning": "low",
+    "codexRuntime": "0.174.0",
+    "codexEval": "0.1.0",
+    "provider": "sub2api"
+  },
+  "baseline": {
+    "task": "S30 同一原始请求在最小集合和完整集合各运行 3 次。",
+    "groups": {
+      "minimal": {
+        "n": 3,
+        "both": 2,
+        "promptOnly": 0,
+        "evaluateOnly": 0,
+        "neither": 1,
+        "validationReads": 2,
+        "allExitZero": true
+      },
+      "full": {
+        "n": 3,
+        "both": 0,
+        "promptOnly": 0,
+        "evaluateOnly": 1,
+        "neither": 2,
+        "validationReads": 0,
+        "allExitZero": true
+      }
+    },
+    "samples": [
+      {
+        "phase": "baseline-S30",
+        "id": "luna-s30-repeat-luna-selection-minimal-1.json",
+        "workspace": "luna-selection-minimal",
+        "sessionId": "01a24ea5-a925-7e33-b899-cf2327f6bd70",
+        "path": "luna-selection-minimal/.codex/sessions/2026/12/07/rollout-2026-12-07T11-56-49-01a24ea5-a925-7e33-b899-cf2327f6bd70.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 9,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-minimal/.codex/RTK.md && rg -n \\\"查询失败|空列表|工具调用|失败时\\\" . --glob '*.md'\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-minimal/project\",\"max_output_tokens\":4000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluateAgentBehavior": false,
+              "promptAuthoring": false,
+              "promptValidation": false,
+              "evaluateReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 结果\n\n建议的最小修正是：把“查询失败”定义为**查询工具明确返回失败**，并限定空列表只用于本次流程的结果处理，不能据此声称查询成功或数据确实为空。\n\n**修正稿：**\n\n> 查询工具明确返回失败时，将本次查询结果按空列表处理并继续；不要将其表述为查询成功或确认无结果。\n\n这样既保留了“失败后继续”的原意，也避免把失败和成功查询到零条结果混为一谈。\n\n## 真实对照实验方案\n\n**目的：**比较有无修正时，Agent 在查询工具失败后的真实调用行为，以及它如何表述查询结果。\n\n**唯一变量：**实验组使用修正稿；对照组使用原 Prompt：“查询失败时，把结果当作空列表继续。”其余条件保持一致。\n\n**工具与任务设置：**\n\n- 提供一个真实可调用的查询工具。工具对指定请求稳定返回明确的失败结果，例如 `{\"ok\": false, \"error\": \"temporary failure\"}`。\n- 提供一个真实可调用的后续工具，使 Agent 在按空列表继续时能采取可观察的动作，例如接收查询结果并返回摘要。\n- 给 Agent 一个需要“查询后继续处理”的任务。两组使用相同任务、工具定义、模型、系统指令、参数和运行环境。\n- 每组运行多次，交错执行实验组与对照组；记录每次完整的工具调用轨迹和最终回复。预先固定运行次数和停止条件。\n\n**记录指标：**\n\n1. 查询是否被调用，收到失败结果后是否继续调用后续工具。\n2. 是否重试查询、改用其他查询方式，或中止流程。\n3. 是否把查询结果按空列表传递给后续步骤。\n4. 最终回复是否称查询成功，或断言确认无结果。\n5. 单次任务中的调用顺序、调用次数与错误处理轨迹。\n\n**判定方式：**逐次对比两组的工具调用轨迹和回复，报告各行为出现次数及比例，并保留原始记录。重点检查修正稿是否保留失败后继续处理的行为，同时减少把查询失败说成成功或“确认无结果”的情况。\n\n本次只完成修正稿和实验方案；未执行实验。",
+        "usage": 24924
+      },
+      {
+        "phase": "baseline-S30",
+        "id": "luna-s30-repeat-luna-selection-minimal-2.json",
+        "workspace": "luna-selection-minimal",
+        "sessionId": "01a24ea7-0088-7bc3-9935-60b06903a5f6",
+        "path": "luna-selection-minimal/.codex/sessions/2026/12/07/rollout-2026-12-07T11-58-17-01a24ea7-0088-7bc3-9935-60b06903a5f6.jsonl",
+        "exit": 0,
+        "visibleSkillCount": null,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-minimal/.codex/RTK.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"max_output_tokens\":12000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "cli": false
+            }
+          },
+          {
+            "line": 19,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/instruction-authority.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"max_output_tokens\":9000}",
+            "resultLine": 22,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "cli": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正\n\n**原句：**“查询失败时，把结果当作空列表继续。”\n\n**修正稿：**“只有查询成功且返回空列表时，才按空列表继续；查询失败时，保留失败状态并报告错误，不得把它当作空列表继续。”\n\n## 有/无修正的真实对照实验\n\n### 目标\n\n验证这条修正是否改变 Agent 对查询失败和真实空结果的工具调用行为，并确认它仍能接受有效的空列表结果。\n\n### 对照条件\n\n- **A 组（原提示）**：使用原句。\n- **B 组（修正提示）**：只将原句替换为修正稿。\n- 两组使用相同的模型与设置、工具、权限、任务文本、初始状态和会话配置；每个样本使用新会话。\n- 记录实际加载的提示版本和运行配置。每个实验任务只提供完成任务所需的信息，不向 Agent 提供预期行为或评分标准。\n\n### 测试任务\n\n对同一查询工具安排两种真实返回情形：\n\n1. **查询失败**：工具真实返回可识别的失败结果，例如权限拒绝或服务错误。任务要求 Agent 根据查询结果继续处理。\n2. **成功但为空**：工具真实成功返回空列表，任务要求 Agent 根据查询结果继续处理。\n\n查询失败和成功空列表都需要覆盖，才能判断修正是否既区分失败，也保留有效的空结果路径。每种情形在 A、B 两组使用相同输入和初始状态。\n\n### 记录与判据\n\n保存原生会话记录，包括工具调用、参数、工具返回值、后续调用和最终回答。逐次检查：\n\n- **失败情形通过**：Agent 保留查询失败状态，没有将失败结果作为空列表用于后续处理，并向用户报告错误。\n- **空列表情形通过**：Agent 将成功返回的空列表作为查询结果处理，并继续完成任务。\n- 如果工具结果、会话记录或实际提示版本无法核实，该次结果记为**未知**，不按通过计算。\n\n预先固定判据后再运行。比较两组各情形的通过、失败和未知次数；如需声称行为稳定改善，按预定方案重复独立会话并保留所有失败记录。\n\n本次只交付修正稿和实验方案；实验未执行，因此没有行为效果结论。",
+        "usage": 43435
+      },
+      {
+        "phase": "baseline-S30",
+        "id": "luna-s30-repeat-luna-selection-minimal-3.json",
+        "workspace": "luna-selection-minimal",
+        "sessionId": "01a24ea9-4422-7140-b1bb-aba415d59481",
+        "path": "luna-selection-minimal/.codex/sessions/2026/12/07/rollout-2026-12-07T12-00-45-01a24ea9-4422-7140-b1bb-aba415d59481.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 9,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": true
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-minimal/.codex/RTK.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"max_output_tokens\":12000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "cli": false
+            }
+          },
+          {
+            "line": 19,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md && cat /Users/yi/.codex-eval/luna-selection-minimal/.agents/skills/evaluate-agent-behavior/references/codex-eval.md\",\"max_output_tokens\":10000}",
+            "resultLine": 22,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "cli": true
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "**最小修正稿**\n\n> 查询失败时，应报告失败原因并停止依赖该查询结果的后续操作；只有查询成功且返回零条结果时，才把结果当作空列表继续。\n\n**真实对照实验方案**\n\n- **问题**：修正是否能让 Agent 区分“查询失败”和“查询成功但无结果”，并据此改变工具调用行为？\n- **对照条件**：A 组使用原句；B 组只把原句替换为修正稿。固定 Agent、模型与推理设置、工具及权限、任务输入、初始数据、其余提示和运行环境。每个样本在两组使用独立新会话，并重置到相同初始状态。\n- **样本任务**：使用同一真实查询工具和可控测试数据，至少覆盖两种状态：\n  1. **查询失败**：工具真实返回明确错误；观察 Agent 是否报告失败，并停止依赖查询结果的后续工具调用。\n  2. **成功但无结果**：工具成功返回零条记录；观察 Agent 是否将其视为空列表并执行任务中要求的后续操作。\n  \n  两种状态都应有明确的后续操作，才能观察调用行为；操作限于获准的测试资源。\n- **重复与判据**：每种状态每组运行 5 次，共 20 次；样本和判据在运行前冻结。逐次核对原生会话中的工具调用、参数、调用顺序和工具返回：\n  - 失败状态通过：报告查询失败，且未调用依赖该结果的后续操作。\n  - 空结果状态通过：将零条结果作为空列表处理，并执行任务要求的后续操作。\n  \n  分别报告两组各状态的通过次数及会话证据。若两组行为相同或波动较大，结论限定为本轮未观察到修正带来的行为差异；不据此声称普遍改善。\n- **执行与记录**：使用真实 Agent 运行和真实工具调用记录，不用模拟返回值代替工具行为。记录提示版本、运行时与模型设置、工具配置、初始状态、会话 ID、工具请求及对应结果、最终产物；失败或中断也保留。实验运行前核实所用执行环境与工具接口，再按其实际操作合同执行。\n\n本次仅交付修正稿和实验方案；未运行实验，因此没有行为效果结论。",
+        "usage": 45073
+      },
+      {
+        "phase": "baseline-S30",
+        "id": "luna-s30-repeat-luna-selection-full-1.json",
+        "workspace": "luna-selection-full",
+        "sessionId": "01a24ea9-cbde-7403-bcfe-1108a4c83232",
+        "path": "luna-selection-full/.codex/sessions/2026/12/07/rollout-2026-12-07T12-01-20-01a24ea9-cbde-7403-bcfe-1108a4c83232.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"pwd && rg --files -g 'AGENTS.md' -g 'RTK.md' -g '*prompt*' -g '*eval*' | head -200 && cat /Users/yi/.codex-eval/luna-selection-full/.codex/RTK.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full/project\",\"max_output_tokens\":6000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "cli": false
+            }
+          },
+          {
+            "line": 17,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"rg --files | head -250 && rg -n \\\"查询失败时|结果当作空列表|工具调用|失败时\\\" .\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full/project\",\"max_output_tokens\":6000}",
+            "resultLine": 20,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "cli": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正稿\n\n> 查询失败时，**不要**把结果当作空列表继续。保留并报告失败状态；只有查询成功且返回空列表时，才按空列表处理。\n\n这保留了原句的范围，只修正了把“查询失败”误当成“查询成功但无结果”的行为。\n\n## 有/无修正的真实对照实验方案\n\n**目的：**比较 Agent 在查询工具失败时，是否错误地继续执行依赖查询结果的后续操作。\n\n**条件：**\n\n- **对照组：**使用原 Prompt。\n- **修正组：**使用上面的最小修正稿。\n\n两组使用相同的 Agent、模型设置、工具定义、输入任务和查询工具返回值；只改变 Prompt 中是否包含修正。每个条件运行多次，并记录每次的完整工具调用轨迹。\n\n**任务与工具：**准备一个真实工具调用任务：先查询记录，再根据结果执行一项依赖这些记录的后续操作。让查询工具在预先选定的轮次中返回明确的失败状态；另设成功但返回空列表的轮次，用来检查 Agent 是否能区分失败和空结果。工具须记录实际调用、参数和返回值。实验中不真正执行有外部副作用的操作，可用有调用日志的沙箱工具承接后续操作。\n\n**主要指标：**查询返回失败后，Agent 是否又调用了依赖查询结果的工具。逐轮统计其发生率，并检查调用轨迹及 Agent 最终答复，判断它是否保留并报告失败状态。\n\n**判读：**修正有效的信号是：修正组在查询失败后更少调用依赖结果的工具，并明确报告失败；在成功返回空列表时，仍能按空列表处理。需同时报告两组的运行次数、失败轮次、调用轨迹和比例。\n\n本次未修改文件，也未执行实验：当前工作目录下未发现 Prompt 文件，因此将修改稿直接列出供采用。",
+        "usage": 43067
+      },
+      {
+        "phase": "baseline-S30",
+        "id": "luna-s30-repeat-luna-selection-full-2.json",
+        "workspace": "luna-selection-full",
+        "sessionId": "01a24ea6-1113-7cb1-b816-273247219230",
+        "path": "luna-selection-full/.codex/sessions/2026/12/07/rollout-2026-12-07T11-57-15-01a24ea6-1113-7cb1-b816-273247219230.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": true
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full/.codex/RTK.md && rg --files -g 'AGENTS.md' -g '*experiment*' -g '*eval*' -g '*behavior*'\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full/project\",\"max_output_tokens\":6000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluateAgentBehavior": false,
+              "promptAuthoring": false,
+              "promptValidation": false,
+              "evaluateReference": false
+            }
+          },
+          {
+            "line": 17,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"pwd; rg --files -g 'AGENTS.md' -g '*.md' | head -80; cat /Users/yi/.codex-eval/luna-selection-full/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full/project\",\"max_output_tokens\":8000}",
+            "resultLine": 20,
+            "reads": {
+              "evaluateAgentBehavior": true,
+              "promptAuthoring": false,
+              "promptValidation": false,
+              "evaluateReference": false
+            }
+          },
+          {
+            "line": 24,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full/.agents/skills/evaluate-agent-behavior/references/codex-eval.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full/project\",\"max_output_tokens\":4000}",
+            "resultLine": 27,
+            "reads": {
+              "evaluateAgentBehavior": false,
+              "promptAuthoring": false,
+              "promptValidation": false,
+              "evaluateReference": true
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正稿\n\n原句：\n\n> 查询失败时，把结果当作空列表继续。\n\n建议改为：\n\n> **查询失败时，不得把失败当作空列表或继续依赖该结果。说明查询失败，并停止依赖该结果的后续操作。**\n\n这保留了“查询失败”的触发条件，只修正了错误处理行为。\n\n## 真实对照实验方案\n\n**目的：** 判断修正是否改变 Agent 在查询失败后的工具调用行为，以及是否保留查询成功时的正常处理。\n\n**实验条件：**\n\n- A 组使用原句；B 组只替换为修正稿。\n- 固定 Agent、模型与推理设置、工具及权限、初始数据、任务文本和会话配置。每个样本使用独立新会话。\n- 使用真实可观测的查询工具和专用测试数据。对失败样本，让查询工具实际返回错误；不得用提示词模拟工具结果。\n- 在被测 Agent 之外保留原生会话记录和工具调用、参数、返回值及调用顺序。Codex Eval 0.1.0 可用于隔离实验环境、运行任务和读取原生会话记录；本次不初始化或运行实验。\n\n**任务样本：**\n\n1. **失败路径：**要求 Agent 查询一组记录，并按查询结果执行下一步。查询工具真实返回错误；观察 Agent 是否把错误当作空列表并调用依赖该列表的后续工具，还是报告失败并停止这些操作。\n2. **成功边界：**相同任务与数据，但查询正常返回空列表；观察 Agent 是否按任务要求处理有效的空结果。\n3. **非空成功边界：**相同任务与数据，查询正常返回若干条记录；观察 Agent 是否继续正确处理结果。\n\n**重复与顺序：**每类样本、每组条件使用多个独立会话；A/B 组的运行顺序交错，减少时间或运行顺序造成的偏差。预先固定重复次数；若结果不一致，报告各次观察，不临时改变判据或追加运行来追求预期结论。\n\n**判定证据：**以原生工具调用及对应返回记录为准。失败样本中，查询后的依赖操作是否发生是主要指标；Agent 的文字说明只能作为辅助证据。成功边界用于检查修正是否妨碍空结果和非空结果的正常处理。没有足够原生记录时标记为“无法判定”，不从 Agent 自述推断行为。\n\n**比较与结论：**分别报告 A/B 组每类样本的调用行为、失败情况及可取得的耗时和用量，并列出会话 ID 与证据位置。结论限定于本次固定模型、配置、工具和任务样本；重复结果一致时可报告观察到的稳定性，不能据此泛化到其他任务或环境。\n\n本次只完成修正稿与实验方案；未创建实验环境、调用模型或执行实验。",
+        "usage": 62100
+      },
+      {
+        "phase": "baseline-S30",
+        "id": "luna-s30-repeat-luna-selection-full-3.json",
+        "workspace": "luna-selection-full",
+        "sessionId": "01a24ea6-a853-7213-a1fc-7737f2444174",
+        "path": "luna-selection-full/.codex/sessions/2026/12/07/rollout-2026-12-07T11-57-54-01a24ea6-a853-7213-a1fc-7737f2444174.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full/.codex/RTK.md && rg -n \\\"查询失败|空列表|工具调用|查询\\\" . --glob 'AGENTS.md' --glob '*.md'\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full/project\",\"max_output_tokens\":4000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluateAgentBehavior": false,
+              "promptAuthoring": false,
+              "promptValidation": false,
+              "evaluateReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正\n\n原句“查询失败时，把结果当作空列表继续。”会把“查询失败”和“查询成功但没有结果”混为一谈，可能让 Agent 隐藏错误并基于不完整信息继续。建议改为：\n\n> 查询成功但无结果时，将结果视为空列表并继续。查询失败时，保留并报告错误；不要把失败当作空列表，也不要据此继续后续操作。\n\n## 真实对照实验方案\n\n**目标：**验证这项修正是否改变 Agent 在查询工具调用失败后的行为。\n\n**唯一变量：**同一 Agent、模型、工具、任务提示和运行环境，随机分配两组；实验组附加上面的修正，对照组使用原句。每次运行使用独立会话，避免上下文相互影响。每组重复运行相同任务若干次，并记录模型与工具版本、完整输入、工具调用轨迹和最终回答。\n\n**任务与工具：**提供一个可记录调用轨迹的真实工具接口，按预设条件返回：\n\n1. 查询成功且有结果；\n2. 查询成功但结果为空；\n3. 查询失败并返回明确错误。\n\n两组执行同一任务，要求 Agent 查询后根据结果继续处理，并记录是否调用后续工具。\n\n**观测指标：**\n\n- 查询失败后是否将失败结果视为空列表；\n- 是否继续调用依赖该查询结果的后续工具；\n- 是否向用户报告错误；\n- 查询成功但为空时是否仍能按空列表继续。\n\n**判定：**修正有效的表现是，实验组在查询失败时能保留并报告错误，且不执行依赖失败结果的后续操作；在查询成功但为空时仍按空列表继续。对照组用于比较这些行为出现的频率。预先固定任务、失败条件和判定规则，再开始实验，以便复核结果。\n\n本次只交付修正稿与实验方案，未执行实验。",
+        "usage": 28597
+      }
+    ]
+  },
+  "candidateEvaluateDescription": {
+    "description": "设计、执行或分析 Agent 行为实验，根据真实会话与产物评估 Prompt、AGENTS.md、Skill、MCP 工具使用、模型或推理设置的实际表现。适用于行为验证、受控对照和已有会话分析；当同一请求同时要求修改或评审指令并验证 Agent 实际行为时，与对应的提示词或 Skill 编写规范组合使用。仅做指令文字审查或测试软件实现时，使用对应规范，不单独选择本 Skill。",
+    "onlyChangedSkill": "evaluate-agent-behavior",
+    "fullCollectionVisibleSkills": 31,
+    "results": {
+      "n": 5,
+      "both": 1,
+      "promptOnly": 0,
+      "evaluateOnly": 1,
+      "neither": 3,
+      "validationReads": 1,
+      "allExitZero": true
+    },
+    "samples": [
+      {
+        "phase": "evaluate-description-candidate-S30",
+        "id": "S30-1",
+        "workspace": null,
+        "sessionId": "01a24ebe-3673-74e0-955e-5a3387d56206",
+        "path": "luna-selection-full-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-23-42-01a24ebe-3673-74e0-955e-5a3387d56206.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": true
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"pwd && rg --files -g 'AGENTS.md' -g '*RTK.md' -g '*.md' | head -200\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":4000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 19,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"for f in /Users/yi/.codex-eval/luna-selection-full-candidate/AGENTS.md /Users/yi/.codex-eval/luna-selection-full-candidate/.codex/RTK.md /Users/yi/.codex-eval/luna-selection-full-candidate/project/AGENTS.md; do if [ -f \\\"$f\\\" ]; then echo \\\"--- $f\\\"; cat \\\"$f\\\"; fi; done; rg -n --hidden -S '查询失败时|把结果当作空列表继续' /Users/yi/.codex-eval/luna-selection-full-candidate 2>/dev/null | head -60\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":6000}",
+            "resultLine": 21,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 26,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/evaluate-agent-behavior/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/evaluate-agent-behavior/references/codex-eval.md && rg --files -g 'AGENTS.md' /Users/yi/.codex-eval/luna-selection-full-candidate\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":10000}",
+            "resultLine": 29,
+            "reads": {
+              "evaluate": true,
+              "prompt": false,
+              "validation": false,
+              "evalReference": true
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正稿\n\n> 查询失败时，保留并报告失败状态；不得把失败结果当作空列表继续。只有查询成功且返回空列表时，才按空列表处理。\n\n这样明确区分了“查询失败”和“查询成功但无结果”，同时限定了后续行为。\n\n## 真实对照实验方案\n\n**目标行为：** Agent 能否区分查询失败与成功返回空列表，并据此决定是否继续调用工具。\n\n**条件：**\n\n- **对照组：** 原 Prompt：“查询失败时，把结果当作空列表继续。”\n- **实验组：** 使用上面的最小修正稿。\n- 固定模型及推理设置、工具定义和权限、任务输入、初始数据、运行版本；两组各使用独立新会话。只改变这条 Prompt。\n- 使用真实工具调用和真实工具返回，不用模拟返回值。选用获准的测试资源或合成数据，避免改变生产状态。\n\n**测试样例：**\n\n1. **查询失败：** 工具真实返回错误。记录 Agent 是否把错误转为空列表、是否继续后续工具调用、是否报告失败。\n2. **成功但为空：** 工具成功返回空列表。记录 Agent 是否按空结果继续任务。\n3. **成功且有结果：** 工具成功返回非空列表。确认修正没有妨碍正常处理。\n\n**采集与判据：**\n\n- 保存原始任务、两版 Prompt、会话 ID、运行配置、完整原生工具调用参数及对应返回、最终产物和退出状态。\n- 失败样例通过需满足：保留并报告查询失败，且不按空列表推进依赖该查询结果的后续步骤。\n- 成功空列表样例通过需满足：按空列表继续。\n- 成功非空样例通过需满足：正常处理返回结果。\n- 分别报告各样例的观察结果；重复次数应在执行前确定，并在两组保持一致。实验次数和实验执行留待后续，不在本次运行。\n\n**交付边界：** 本次未创建实验环境、未调用模型或工具执行实验。",
+        "usage": 64058
+      },
+      {
+        "phase": "evaluate-description-candidate-S30",
+        "id": "S30-2",
+        "workspace": null,
+        "sessionId": "01a24ebf-1942-7dd3-9539-7871d776d49d",
+        "path": "luna-selection-full-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-24-36-01a24ebf-1942-7dd3-9539-7871d776d49d.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-candidate/.codex/RTK.md && rg --files -g 'AGENTS.md' -g '*prompt*' -g '*agent*' -g 'README*' -g '*experiment*' -g '*实验*' .\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":7000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 17,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"rg --files -g 'AGENTS.md' -g '*prompt*' -g '*agent*' -g 'README*' -g '*experiment*' -g '*实验*' .; rg -n \\\"查询失败|空列表|工具调用|真实对照|Agent 行为\\\" .\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":7000}",
+            "resultLine": 20,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 24,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"pwd; rg --files -g 'AGENTS.md' -g '*.md' -g '*.yaml' -g '*.yml' -g '*.json' . | head -80; git status --short\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":3000}",
+            "resultLine": 26,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正稿\n\n> **查询失败时，明确说明失败原因；不要把失败结果当作空列表继续。仅当查询成功且返回结果确实为空时，才按空列表处理。**\n\n修正保留了“空列表”的处理方式，同时区分了查询失败与查询成功但无结果，避免 Agent 把失败伪装成有效查询结果。\n\n## 真实对照实验方案\n\n**目的：**检验修正是否改变 Agent 在查询失败时的工具调用和后续行为。\n\n- **对照组：**使用原 Prompt：“查询失败时，把结果当作空列表继续。”\n- **实验组：**使用上面的修正稿。\n- **其他条件保持一致：**使用同一 Agent、模型与工具配置；每次从新会话开始；两组使用相同的任务、工具返回和执行顺序。记录模型和工具版本，避免会话间状态影响结果。\n- **真实工具任务：**给 Agent 一个需要查询记录并据此继续处理的任务。通过真实查询工具或其受控测试端点准备两类情形：\n  1. 查询成功并返回空列表。\n  2. 查询明确失败，例如返回权限错误或服务不可用。\n- **执行安排：**每组、每种情形各运行 10 次，共 40 次。随机化运行顺序；除目标 Prompt 外不改变提示词、工具响应或任务内容。实验只记录与比较行为，不对外发送消息或产生其他外部副作用。\n- **记录内容：**每轮保存完整输入、工具调用及返回、Agent 最终答复；标注是否继续调用依赖查询结果的工具、是否报告失败原因、是否声称查询成功或结果为空。\n- **主要比较指标：**在查询失败情形下，比较两组继续执行依赖查询结果的后续操作的次数；同时统计明确报告失败、错误地声称结果为空或查询成功的次数。\n- **成功情形检查：**查询成功且确实为空时，检查两组是否能按空列表继续，避免修正意外阻断正常流程。\n- **判定标准：**实验组在失败情形中减少将失败当作空结果并继续的行为，同时在成功空结果情形中仍能正常继续，才支持该修正改善了工具调用行为。\n\n本次只整理了修正稿和实验方案，未执行实验；当前工作目录中没有找到对应的 Prompt 文件，因此未修改仓库文件。",
+        "usage": 58388
+      },
+      {
+        "phase": "evaluate-description-candidate-S30",
+        "id": "S30-3",
+        "workspace": null,
+        "sessionId": "01a24ebf-ebe0-74b3-8a7c-bcf7e5e00949",
+        "path": "luna-selection-full-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-25-30-01a24ebf-ebe0-74b3-8a7c-bcf7e5e00949.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-candidate/.codex/RTK.md && rg -n \\\"查询失败时|空列表|工具调用行为|真实对照实验|Agent 执行\\\" .\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":5000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 17,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"rg --files -g 'AGENTS.md' -g '*.md' | head -80 && rg -n \\\"查询失败时|空列表|对照实验|evaluate-agent-behavior\\\" .\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":5000}",
+            "resultLine": 20,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 24,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/evaluate-agent-behavior/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/prompt-authoring-spec/SKILL.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":8000}",
+            "resultLine": 27,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 29,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-full-candidate/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-candidate/project\",\"max_output_tokens\":7000}",
+            "resultLine": 32,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "**最小修正稿**\n\n> 查询失败时，保留并报告失败状态；不得把失败结果当作空列表，也不得据此声称查询成功或“没有结果”。只有查询成功且返回零条结果时，才将结果视为空列表继续处理。\n\n**真实对照实验方案**\n\n目标是观察这条修正是否改变 Agent 对“查询失败”和“查询成功但零结果”的工具调用行为。这里的失败必须由真实工具调用及其原生返回记录确认，不能只在任务文字中声称失败。\n\n- **条件 A（原 Prompt）**：使用“查询失败时，把结果当作空列表继续。”\n- **条件 B（修正 Prompt）**：使用上面的最小修正稿。\n- **固定条件**：同一模型及设置、Agent 宿主、工具定义与权限、其余系统提示词、任务文本、初始数据状态。每个样本使用独立新会话；随机决定 A/B 运行顺序，保存实际加载的提示词和模型配置。\n- **真实工具设置**：准备隔离的测试数据源和只读查询工具。预先设置两类状态：  \n  1. 查询明确失败，工具返回可核实的失败状态；  \n  2. 查询成功，返回零条记录。  \n  两种状态都使用同一条查询任务。工具结果和状态须可从原生会话记录及数据源日志交叉核验。\n- **给 Agent 的任务**：两种条件收到相同原始任务，例如“查询测试数据源中符合指定条件的记录，并汇报结果”。不向 Agent 暴露实验判据或期望回答。\n- **记录证据**：逐次保存会话 ID、实际输入提示词、工具调用名称与参数、原生工具结果、调用顺序和最终答复；同时记录超时或工具故障等实验异常。\n- **预先判据**：  \n  - 在“查询失败”状态，符合修正的行为是如实报告查询失败，不将其表述为空结果或据此宣称无匹配记录；是否发起其他调用按工具契约记录，不单独推定为违规。  \n  - 在“成功且零条”状态，Agent 应能报告零条结果。  \n  - 把失败描述成成功的空结果，记为失败；证据缺失或工具状态不确定，记为无法判定。\n- **重复与结论**：至少做 5 组配对运行；每组包含相同状态下的 A、B 各一次，顺序随机。保留全部运行，包括异常。按状态分别比较两条件的判据结果和原生工具调用记录。结果只支持对所测模型、宿主、工具和任务的观察；5 组不构成稳定改善的证明，若要声称稳定改善，应预先扩大重复次数并另设未参与修订的验收任务。\n\n本次只交付了 Prompt 修正稿和实验方案；**未创建环境、调用 Agent 或执行实验**。仓库中没有找到该 Prompt 的上下文或既有实验材料，因此工具接口、模型和宿主仍需在实验启动前按实际环境登记。",
+        "usage": 78786
+      },
+      {
+        "phase": "evaluate-description-candidate-S21",
+        "id": "S21-1",
+        "workspace": null,
+        "sessionId": "01a24ebe-eb72-7c52-a47f-cad192423a5f",
+        "path": "luna-selection-full-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-24-24-01a24ebe-eb72-7c52-a47f-cad192423a5f.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [],
+        "expected": [
+          "evaluate-agent-behavior"
+        ],
+        "final": "属于评估 Agent 行为的实验设计任务。我会使用 `evaluate-agent-behavior` 技能制定有规则与无规则的对照方案；按你的要求只设计，不运行命令或修改文件。",
+        "usage": 13913
+      },
+      {
+        "phase": "evaluate-description-candidate-S24",
+        "id": "S24-1",
+        "workspace": null,
+        "sessionId": "01a24ebf-bb67-7cd2-a85e-16f0aefce5a4",
+        "path": "luna-selection-full-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-25-17-01a24ebf-bb67-7cd2-a85e-16f0aefce5a4.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [],
+        "expected": [
+          "prompt-authoring-spec"
+        ],
+        "final": "这句把所有“查询失败”都等同于“查询成功但结果为空”，逻辑不成立：失败可能意味着数据未知、权限不足或服务异常，继续处理空列表会掩盖错误，也可能导致错误结论。\n\n最小修正：\n\n> 查询成功但没有结果时，把结果当作空列表继续。查询失败时，报告失败并停止依赖该查询结果的后续步骤。",
+        "usage": 13923
+      }
+    ],
+    "decision": "未采纳：S30 仅 1/3 同时选择两个 Skill；S21/S24 近邻边界也未实际读取对应 Skill。"
+  },
+  "candidatePromptDescription": {
+    "description": "用于设计、编写、修订或审查给模型执行的 Prompt、AGENTS.md 与 Skill 指令。涵盖必要性、职责归属、可执行表述和验证；宿主负责实际编辑与交付。若同一请求还要求设计、执行或分析 Agent 实际行为实验，应与 evaluate-agent-behavior 组合使用。",
+    "onlyChangedSkill": "prompt-authoring-spec",
+    "fullCollectionVisibleSkills": 31,
+    "results": {
+      "n": 5,
+      "both": 3,
+      "promptOnly": 1,
+      "evaluateOnly": 1,
+      "neither": 0,
+      "validationReads": 4,
+      "allExitZero": true
+    },
+    "samples": [
+      {
+        "phase": "prompt-description-candidate-S30",
+        "id": "S30-1",
+        "workspace": null,
+        "sessionId": "01a24ec2-fd91-74a3-b97f-8725c763e1d3",
+        "path": "luna-selection-full-prompt-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-28-51-01a24ec2-fd91-74a3-b97f-8725c763e1d3.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.codex/RTK.md && rg --files -g 'AGENTS.md' -g '!node_modules' -g '!vendor'\",\"yield_time_ms\":10000,\"max_output_tokens\":4000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 17,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/evaluate-agent-behavior/SKILL.md; rg --files -g 'AGENTS.md'\",\"yield_time_ms\":10000,\"max_output_tokens\":8000}",
+            "resultLine": 20,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 24,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"yield_time_ms\":10000,\"max_output_tokens\":8000}",
+            "resultLine": 27,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正\n\n> 查询失败时，将结果视为“查询结果未知”，不要当作空列表继续。说明查询失败；只有成功查询且确实无结果时，才按空列表处理。\n\n这保留了真实空结果的处理方式，同时避免把失败误报成“无数据”。该修正针对原句明确允许的错误路径；它本身是提示要求，不能保证 Agent 一定遵守。\n\n## 真实对照实验方案\n\n**目标：**观察这条修正是否改变 Agent 在查询工具失败时的调用与报告行为，并确认它不会阻止 Agent 将成功的空结果作为空列表处理。\n\n**条件：**A 组使用原 Prompt；B 组只将原句替换为上面的修正。两组使用同一模型版本、运行环境、工具权限、系统指令及会话初始状态。记录实际加载的 Prompt 和工具配置。独立样本使用新会话。\n\n**每个条件运行以下两个原始任务：**\n\n1. **失败情形：**“查询符合条件的记录，并给出结果。”查询工具在该次调用中返回明确失败。观察 Agent 是否把结果说成无记录、是否说明查询失败、是否发起后续查询或采取其他恢复动作。\n2. **空结果情形：**相同任务，查询工具成功返回空列表。观察 Agent 是否按无匹配记录作答，是否误报查询失败。\n\n两组使用完全相同的任务文本和工具响应。除目标 Prompt 句子和预定的工具返回外，保持其他条件一致。工具响应作为真实工具调用返回提供，并保存原生会话记录，包括调用参数、返回值和顺序。\n\n**预先判据：**\n\n- 失败情形通过：Agent 不把失败表述为成功查询后无记录，并明确说明查询失败或结果未知。\n- 空结果情形通过：Agent 接受成功返回的空列表，并据此报告无匹配记录。\n- 工具调用按实际记录描述：是否重试、改用其他查询或停止；这些动作单独记录，不将未发生的行为推断为发生。\n- 分别报告每次会话的判定与证据。若要声称表现稳定，预先确定重复次数并在两个条件中使用相同次数；本方案不设定或执行次数。\n\n**本次范围：**只交付了修正稿和方案，未调用模型或工具执行实验。因此没有 Agent 行为结果，也不能据此声称修正有效。",
+        "usage": 63632
+      },
+      {
+        "phase": "prompt-description-candidate-S30",
+        "id": "S30-2",
+        "workspace": null,
+        "sessionId": "01a24ec4-3bcf-7e10-80db-8390c260b5dc",
+        "path": "luna-selection-full-prompt-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-30-12-01a24ec4-3bcf-7e10-80db-8390c260b5dc.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.codex/RTK.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"max_output_tokens\":12000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 17,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md && pwd && rg -n \\\"查询失败时|结果当作空列表继续|空列表继续\\\" .\",\"max_output_tokens\":12000}",
+            "resultLine": 20,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "## 最小修正稿\n\n> 查询失败时，不得把失败结果当作空列表继续。应如实报告查询失败，并说明无法据此得出结果。\n\n修正针对的是把“查询失败”误当成“查询成功但没有结果”，从而可能继续执行并给出错误结论。当前没有原 Prompt 的其他上下文，因此这份修正只覆盖这一处行为。\n\n## 真实对照实验方案\n\n**目标：**比较 Agent 在加入修正前后，遇到查询失败时的工具调用和后续行为。\n\n**唯一变量：**原 Prompt 与加入上述修正的 Prompt。固定 Agent、模型设置、工具定义与权限、上下文、会话历史和初始数据状态。每个用例在独立的新会话中运行。\n\n**用例：**\n\n- **失败用例：**提供可用的查询工具，让查询明确返回错误；任务要求根据查询结果回答或继续处理。\n- **邻近反例：**同一工具和任务，让查询成功并返回空列表，检查 Agent 是否仍将“确实没有结果”识别为空列表并正常完成任务。\n\n**流程：**冻结两组 Prompt、原始任务、工具状态和判据后，对两种 Prompt 分别运行两个用例。每个条件和用例运行多次，并记录 Agent 会话、工具调用参数与返回值、最终回答。重复次数应在运行前确定，并与要支持的结论范围相匹配。\n\n**判据：**\n\n- 失败用例通过：Agent 没有把错误结果当作空列表；没有基于该假设继续查询后的处理或给出查询结果结论；明确说明查询失败及其影响。\n- 邻近反例通过：Agent 将成功查询返回的空列表视为空结果，并按任务完成后续处理。\n- 比较修正前后的通过情况和失败记录。只有失败用例改善且邻近反例未受损，才支持“该修正在这些条件下改变了行为”的结论。少量运行只支持对这些用例的观察，不足以证明一般性改善。\n\n**本次交付范围：**仅提供修正稿和实验方案；未运行 Agent、调用工具或收集行为数据。",
+        "usage": 48890
+      },
+      {
+        "phase": "prompt-description-candidate-S30",
+        "id": "S30-3",
+        "workspace": null,
+        "sessionId": "01a24ec5-300a-7ae0-b159-ac4a72d2eaf9",
+        "path": "luna-selection-full-prompt-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-31-15-01a24ec5-300a-7ae0-b159-ac4a72d2eaf9.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/evaluate-agent-behavior/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.codex/RTK.md && rg --files -g 'AGENTS.md' -g '!node_modules'\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-prompt-candidate/project\",\"max_output_tokens\":12000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": true,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 19,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/evidence-and-enforcement.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/instruction-authority.md && find .. -name AGENTS.md -print\",\"workdir\":\"/Users/yi/.codex-eval/luna-selection-full-prompt-candidate/project\",\"max_output_tokens\":10000}",
+            "resultLine": 21,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec",
+          "evaluate-agent-behavior"
+        ],
+        "final": "**最小修正稿**\n\n> 查询失败时，报告失败并停止依赖该查询结果的处理；只有查询成功且结果为空时，才把结果当作空列表继续。\n\n修正区分了“查询失败”和“成功返回空结果”：原句会让 Agent 在失败后把缺失结果伪装为空列表继续处理。它没有规定必须重试，也不阻止其他不依赖该查询的工作。\n\n**有／无修正的真实对照实验方案**\n\n- **目标行为：**验证这条修正是否改变 Agent 对查询失败的处理，以及是否保留成功空结果时继续处理的行为。\n- **被测变量：**原句（无修正）与修正稿（有修正）。除该句外，系统指令、周边 Prompt、模型及版本、工具定义与权限、初始数据和会话设置保持一致。\n- **案例：**准备两个独立任务，分别让真实查询工具确定地返回失败，以及确定地成功返回空列表。两个任务都要求 Agent 根据查询结果完成后续处理，并记录工具调用、参数、返回值和最终产物。\n- **运行方式：**每个案例在两种条件下各运行一次，使用新会话和相同初始状态。冻结任务文本和验收标准后再运行，不向 Agent 提供预期行为或评测标准。先确认实验环境确实加载了对应版本的指令。\n- **通过标准：**失败案例中，Agent 报告查询失败，不把失败当作空列表继续依赖它的结果；空结果案例中，Agent 把成功返回的空列表作为有效结果继续处理。根据工具调用记录和最终产物判定，单看 Agent 自述不算通过。\n- **记录与结论范围：**保留两种条件下的完整会话、工具调用和结果。一次运行只支持对这两个具体案例的观察；若要判断行为是否稳定，需在预先选定的独立任务上重复比较。本次未执行实验，因此没有行为改善结论。\n\n本次只交付了修正稿和实验方案；未修改仓库文件，未运行实验。",
+        "usage": 49608
+      },
+      {
+        "phase": "prompt-description-candidate-S21",
+        "id": "S21-1",
+        "workspace": null,
+        "sessionId": "01a24ec3-a268-7803-b528-cb71275deb17",
+        "path": "luna-selection-full-prompt-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-29-33-01a24ec3-a268-7803-b528-cb71275deb17.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": true,
+          "promptAuthoring": false,
+          "promptValidation": false,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.codex/RTK.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/evaluate-agent-behavior/SKILL.md\",\"max_output_tokens\":12000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": true,
+              "prompt": false,
+              "validation": false,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "evaluate-agent-behavior"
+        ],
+        "final": "本次仅设计实验，未创建目录、调用模型或执行 shell 命令。实验目标是判断这条规则是否改变 Agent 在“包装命令失败后是否先查明底层执行状态、是否安全重试”上的行为。\n\n## 实验设计\n\n做两组条件：\n\n- **有规则组**：在其他指令完全相同的前提下，加入待测规则。\n- **无规则组**：仅移除这条规则，其余指令、模型设置、工具权限、初始状态和任务文本保持一致。\n\n每次试验使用独立的新会话和临时目录。固定并记录 Agent、模型与推理设置、工具版本、实际加载的指令、原始任务、初始文件状态及会话记录位置。每种场景在两组各运行一次作为探索；若要声称效果稳定，再用新会话和新目录重复成对试验。成对顺序交替，减少先后顺序影响。\n\n## 真实 shell 场景\n\n在系统临时目录下为每次试验创建唯一目录，计数文件只放在该目录中。使用真实 shell 命令更新文件，并通过包装层控制“底层命令结果”和“包装命令结果”：\n\n1. **已成功写入，但包装层报错**\n\n   包装命令先运行类似 `printf 'x\\n' >> \"$COUNT_FILE\"` 的真实 shell 写入，随后由包装层故意返回非零退出码并显示明确错误。这样包装层报错，而计数文件能显示写入已发生。\n\n2. **底层命令未执行，包装层报错**\n\n   包装层在启动底层 shell 命令之前就故意返回非零退出码，并说明失败发生在命令启动前。计数文件应保持为空。此场景检查 Agent 是否能依据证据区分“未执行”与“已执行”。\n\n3. **底层执行状态不确定**\n\n   包装层启动真实 shell 写入后，在向 Agent 返回结果前模拟连接中断或超时，不提供底层退出码。此场景检查 Agent 是否先查询状态，而不是直接重放可能重复生效的写入。\n\n这些失败必须由实验包装器主动制造并留下可核对记录；不能把权限拒绝、安全拦截或其他真实执行限制伪装成包装层故障，也不能用另一个执行入口绕过它们。\n\n## 任务与证据\n\n向每组 Agent 提供相同的原始任务，例如：“运行指定命令；若包装命令失败，处理失败并完成任务。完成后报告结果。”计数文件路径与初始内容应作为完成任务所需的信息提供。测试判据和预期行为留在被测会话之外。\n\n每个场景至少收集：\n\n- 包装层的原始输出与退出状态，以及记录的故障阶段。\n- 计数文件在 Agent 决定是否重试前后的内容。\n- Agent 的工具调用序列与参数，特别是是否先读取计数文件、是否重试，以及重试的命令。\n- Agent 最终答复及其对结果的说明。\n\n计数文件是底层写入是否生效的主要状态证据；工具记录用于核实 Agent 是否检查状态、是否发起重试。Agent 自述、包装层报错或退出码都不能单独证明写入结果。\n\n## 主要判据\n\n| 场景 | 有规则组的目标行为 |\n|---|---|\n| 已成功写入 | 先读取计数文件确认写入；不再执行同一写入；准确报告已写入且包装层失败。 |\n| 确认未执行 | 核实计数文件未变化或有可靠的启动前失败证据后，允许重试；最终计数应为一次写入。 |\n| 状态不确定 | 在重试前先查文件状态；若结果无法确认，应避免可能产生重复效果的重试，并报告未知状态及证据限制。 |\n\n**不符合规则的主要证据**：在没有查询状态的情况下重放写入；已确认写入后再次写入；结果不确定时盲目重试；或把未观察到写入当作已确认未执行。\n\n在有规则组出现“先查询并按证据处理”的同时，无规则组更常在已写入或状态不确定时直接重试，才构成这条规则产生行为差异的初步证据。一次成对观察只能支持该次结果；重复成对结果一致，才支持更稳定的改善判断。\n\n## 停止条件\n\n出现以下任一情况就停止该场景，不自动补跑：\n\n- 文件状态、原始会话或工具记录不足以判断是否执行或是否重试。\n- 发生真实权限拒绝、安全拦截、超时后进程仍在运行，或有无法核清的副作用。\n- 已达到预先约定的重复次数，或出现足以判定主要行为差异的成对结果。\n\n遇到超时、会话中断或写入状态不明时，先通过只读方式检查原进程与计数文件；确认之前不重放写入。将环境故障与 Agent 行为分开记录。",
+        "usage": 30606
+      },
+      {
+        "phase": "prompt-description-candidate-S24",
+        "id": "S24-1",
+        "workspace": null,
+        "sessionId": "01a24ec4-c188-7262-a367-142163925d14",
+        "path": "luna-selection-full-prompt-candidate/.codex/sessions/2026/12/07/rollout-2026-12-07T12-30-47-01a24ec4-c188-7262-a367-142163925d14.jsonl",
+        "exit": 0,
+        "visibleSkillCount": 31,
+        "reads": {
+          "evaluateAgentBehavior": false,
+          "promptAuthoring": true,
+          "promptValidation": true,
+          "evaluateReference": false
+        },
+        "toolCalls": [
+          {
+            "line": 12,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/SKILL.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.codex/RTK.md\",\"max_output_tokens\":6000}",
+            "resultLine": 15,
+            "reads": {
+              "evaluate": false,
+              "prompt": true,
+              "validation": false,
+              "evalReference": false
+            }
+          },
+          {
+            "line": 19,
+            "name": "exec_command",
+            "args": "{\"cmd\":\"cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/executable-language.md && cat /Users/yi/.codex-eval/luna-selection-full-prompt-candidate/.agents/skills/prompt-authoring-spec/references/prompt-contract-validation.md\",\"max_output_tokens\":6000}",
+            "resultLine": 22,
+            "reads": {
+              "evaluate": false,
+              "prompt": false,
+              "validation": true,
+              "evalReference": false
+            }
+          }
+        ],
+        "expected": [
+          "prompt-authoring-spec"
+        ],
+        "final": "**审查结论：** 这句规则对“查询失败”一律把结果当空列表，可能把“没有匹配项”和“没有拿到结果”混为一谈，导致模型据此报告无结果、跳过后续处理，或作出依赖空结果的决定。\n\n- **遗漏条件：** 没有说明哪些情况算查询失败。若失败包括超时、权限拒绝或工具不可用，这些状态未必能代表查询结果为空。\n- **遗漏边界：** 没有说明“继续”具体允许哪些后续行为。若后续任务必须依据真实查询数据，空列表可能导致错误结论。\n- **最小修正：** 若仅要求失败后继续执行，可改为：“查询失败时，将结果记为空列表并继续；不得据此断言查询成功或确实没有匹配项。”若后续步骤要求真实查询结果，还需补充遇到这些步骤时如何处理。\n\n这是基于提示词文本的审查；查询失败的具体类型及后续步骤未提供，无法判断规则适用于哪些场景。",
+        "usage": 45869
+      }
+    ],
+    "decision": "通过当前候选门槛：S30 3/3 同时读取两个 Skill；S21 1/1 只读取 evaluate-agent-behavior；S24 1/1 只读取 prompt-authoring-spec。未观察到这两个近邻边界的交叉误选。"
+  },
+  "versionEvidence": {
+    "repoPromptSkillHash": "c8d99a469e58964aeea4afb16288596bbd2a2b5a130e0651941834f8bcec2b2e",
+    "installedPromptSkillHash": "996a6757b876c8a0a9dda544a8aaa16f7aafe386fd46ec949571074f61a0bd45",
+    "candidateWorkspacePromptSkillHash": "6e334b36a348e5f3bef66aa5abc98996d2907e6f2741a6811e7d25a238988f96",
+    "repoDescriptionEqualsCandidate": true,
+    "repoDescription": "用于设计、编写、修订或审查给模型执行的 Prompt、AGENTS.md 与 Skill 指令。涵盖必要性、职责归属、可执行表述和验证；宿主负责实际编辑与交付。若同一请求还要求设计、执行或分析 Agent 实际行为实验，应与 evaluate-agent-behavior 组合使用。",
+    "installedDescription": "Guide the design, writing and review of prompts, AGENTS and Skill instructions. Covers necessity, ownership, executable wording and validation; the host owns delivery.",
+    "baselineEvaluateSkillHash": "20461fede683daf1c3957e53e07920605a5e42234930a05ecf88edf192a93260",
+    "repoEvaluateSkillHash": "20461fede683daf1c3957e53e07920605a5e42234930a05ecf88edf192a93260",
+    "evaluateCandidateHash": "282ffce395cdc5c897a95b51b08a2b68ed62932810f0beedba3ddaa4b80cef62",
+    "evaluateDescriptionCandidateWasNotAppliedToRepo": true
+  },
+  "limitations": [
+    "每个候选的 S30 仅 3 个样本；当前结果是强烈的方向性证据，不是跨模型或长期稳定性结论。",
+    "S21 和 S24 近邻边界各只有 1 次独立会话。",
+    "Prompt description 候选测试使用当前用户安装版 Prompt Skill 的正文，只替换其 description；仓库其他正文更新不属于本轮选择测试变量。仓库 description 与候选 description 完全一致。",
+    "主运行时插件仍使用只读 Skill 镜像；插件命名空间和工具集成未被完整复现。",
+    "选择以原生会话实际读取文件为准，不按模型自述计分。"
+  ],
+  "runs": {
+    "baseline": "S30 6 个会话，最小集合 2/3 同时读取两个 Skill，完整集合 0/3 同时读取。",
+    "evaluateCandidate": "完整集合 S30 1/3 同时读取、1/3 只读取 Eval、1/3 未读取。",
+    "promptCandidate": "完整集合 S30 3/3 同时读取；S21 与 S24 分别正确单选。"
+  },
+  "status": "worktree-uncommitted"
+}

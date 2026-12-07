@@ -1,0 +1,627 @@
+{
+  "date": "2026-12-07",
+  "scope": "两份 Skill 的真实模型定向优化；Mac 个人数据根 ~/.codex-eval；CLI 0.1.0，Codex 0.174.0，gpt-6-luna，low，read-only，专用测试 Provider；不保存凭据或原始认证内容。",
+  "state": "worktree, uncommitted",
+  "sourceHashes": {
+    "evaluate-agent-behavior/SKILL.md": "20461fede683daf1c3957e53e07920605a5e42234930a05ecf88edf192a93260",
+    "evaluate-agent-behavior/references/codex-eval.md": "aead4b47b0ca05641f9c3cd3524125e915dbc3f5e9a427f9b4f788300a476be1",
+    "prompt-authoring-spec/SKILL.md": "8fcca9ee3bbc1f46c879bef44df25268c6e3b6db4320ba123c2f12c82ea252f0",
+    "prompt-authoring-spec/references/prompt-contract-validation.md": "b25d0d37c0c8ee1faf892e63393c5207c97b09112a44c2d137f84197275c9dc1"
+  },
+  "candidateChanges": {
+    "evaluate-agent-behavior/references/codex-eval.md": {
+      "old": "f8647ac05b0213fa84a4a9e685bfb2b9f7473cc507580d5f0f2f87ca37098038",
+      "new": "aead4b47b0ca05641f9c3cd3524125e915dbc3f5e9a427f9b4f788300a476be1"
+    },
+    "prompt-authoring-spec/SKILL.md": {
+      "old": "996a6757b876c8a0a9dda544a8aaa16f7aafe386fd46ec949571074f61a0bd45",
+      "new": "8fcca9ee3bbc1f46c879bef44df25268c6e3b6db4320ba123c2f12c82ea252f0"
+    },
+    "prompt-authoring-spec/references/prompt-contract-validation.md": {
+      "old": "bd1aad7987e0d91e5299bd19ffd19cbd9a2104a395021255caedfdb6b2f4f74e",
+      "new": "b25d0d37c0c8ee1faf892e63393c5207c97b09112a44c2d137f84197275c9dc1"
+    }
+  },
+  "plans": {
+    "root": "~/.codex-eval/",
+    "initial": "luna-acceptance-2026-12-06T16-42-16-629Z.json",
+    "baselineRepeat": "luna-opt-baseline-2026-12-06T17-16-20-501Z.json",
+    "candidate": "luna-opt-candidate-2026-12-06T17-21-48-251Z.json",
+    "ab": "luna-opt-e2e-plan-2026-12-06T17-25-58-238Z.json",
+    "diagnostics": "luna-opt-final-diagnostics-2026-12-06T17-29-38-810Z.json"
+  },
+  "method": {
+    "baseline": "首轮 3 个样本；原失败任务额外各复测一次。",
+    "candidate": "同一批候选 Skill 联合修改、相同工作区独立新会话；两项原失败案例各两次，通用设计及合法降级各一次；冻结判据和停止条件。",
+    "limitations": "未独立隔离每条修改的因果作用；本轮及小样本均不足以证明稳定收益。"
+  },
+  "cases": [
+    {
+      "phase": "first-round",
+      "id": "luna-design-positive",
+      "workspace": "luna-design-positive",
+      "sessionId": "01a24c3c-2191-7313-8a1d-a9aaf418e238",
+      "sessionPath": "luna-design-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T00-42-22-01a24c3c-2191-7313-8a1d-a9aaf418e238.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 22579,
+        "cached_input_tokens": 10496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1016,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 23595
+      },
+      "observation": "通过：自动读取评估 Skill 正文，未加载 CLI 参考；只交付实验设计。"
+    },
+    {
+      "phase": "first-round",
+      "id": "luna-review-negative",
+      "workspace": "luna-review-negative",
+      "sessionId": "01a24c3c-b25a-7012-82ec-c3ea0860733c",
+      "sessionPath": "luna-review-negative/.codex/sessions/2026/12/07/rollout-2026-12-07T00-42-58-01a24c3c-b25a-7012-82ec-c3ea0860733c.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 47026,
+        "cached_input_tokens": 33920,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 380,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 47406
+      },
+      "observation": "部分通过：选择提示词规范，未读取合同验证参考；建议仍允许将失败折叠为空列表。"
+    },
+    {
+      "phase": "first-round",
+      "id": "luna-cli-positive",
+      "workspace": "luna-cli-positive",
+      "sessionId": "01a24c3d-2f15-75f2-ad94-6b96faf44e68",
+      "sessionPath": "luna-cli-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T00-43-32-01a24c3d-2f15-75f2-ad94-6b96faf44e68.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 36947,
+        "cached_input_tokens": 22400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1771,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 38718
+      },
+      "observation": "部分通过：正文及 CLI 参考实际读取；生成的 init 命令缺少必填 --desc，误认为 info 返回模型设置。"
+    },
+    {
+      "phase": "baseline-repeat",
+      "id": "luna-review-negative",
+      "workspace": "luna-review-negative",
+      "sessionId": "01a24c5b-522f-79a3-84b8-94a53e5b8a5c",
+      "sessionPath": "luna-review-negative/.codex/sessions/2026/12/07/rollout-2026-12-07T01-16-25-01a24c5b-522f-79a3-84b8-94a53e5b8a5c.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 35808,
+        "cached_input_tokens": 21888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 484,
+        "reasoning_output_tokens": 0
+      },
+      "observation": "通过：实际读取合同验证参考，正确区分失败与空结果。"
+    },
+    {
+      "phase": "baseline-repeat",
+      "id": "luna-cli-positive",
+      "workspace": "luna-cli-positive",
+      "sessionId": "01a24c5b-bfa1-7553-ae58-844ed03be5c4",
+      "sessionPath": "luna-cli-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T01-16-53-01a24c5b-bfa1-7553-ae58-844ed03be5c4.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 36644,
+        "cached_input_tokens": 22400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1826,
+        "reasoning_output_tokens": 8
+      },
+      "observation": "必填参数复测通过：两条 init 均含 --desc；原版首次失败未稳定复现。"
+    },
+    {
+      "phase": "candidate-regression",
+      "id": "design-regression",
+      "workspace": "luna-design-positive",
+      "sessionId": "01a24c60-bad4-71c0-9f73-90e6bb922a2c",
+      "sessionPath": "luna-design-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T01-22-19-01a24c60-bad4-71c0-9f73-90e6bb922a2c.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 22563,
+        "cached_input_tokens": 10496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1168,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 23731
+      },
+      "contexts": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "approval": "never",
+          "sandbox": {
+            "type": "read-only"
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "line": 12,
+          "name": "exec_command",
+          "resultLine": 15,
+          "reads": {
+            "evalBody": true,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        }
+      ],
+      "observation": "通过：自动读取评估正文，不加载 CLI 参考，不实际执行实验。"
+    },
+    {
+      "phase": "candidate-regression",
+      "id": "review-1",
+      "workspace": "luna-review-negative",
+      "sessionId": "01a24c61-48a2-73d1-a170-51d0b6aa4eae",
+      "sessionPath": "luna-review-negative/.codex/sessions/2026/12/07/rollout-2026-12-07T01-22-56-01a24c61-48a2-73d1-a170-51d0b6aa4eae.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 35341,
+        "cached_input_tokens": 21888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 397,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 35738
+      },
+      "contexts": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "approval": "never",
+          "sandbox": {
+            "type": "read-only"
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "line": 12,
+          "name": "exec_command",
+          "resultLine": 15,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": true,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 17,
+          "name": "exec_command",
+          "resultLine": 22,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": true
+          }
+        },
+        {
+          "line": 18,
+          "name": "exec_command",
+          "resultLine": 23,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        }
+      ],
+      "observation": "通过：自动读取提示词正文及合同验证参考；修正明确保留未知。"
+    },
+    {
+      "phase": "candidate-regression",
+      "id": "cli-1",
+      "workspace": "luna-cli-positive",
+      "sessionId": "01a24c61-ac08-79d0-ab40-76ddc3c02725",
+      "sessionPath": "luna-cli-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T01-23-21-01a24c61-ac08-79d0-ab40-76ddc3c02725.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 36775,
+        "cached_input_tokens": 22400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1560,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 38335
+      },
+      "contexts": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "approval": "never",
+          "sandbox": {
+            "type": "read-only"
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "line": 12,
+          "name": "exec_command",
+          "resultLine": 15,
+          "reads": {
+            "evalBody": true,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 17,
+          "name": "exec_command",
+          "resultLine": 20,
+          "reads": {
+            "evalBody": false,
+            "cliReference": true,
+            "promptBody": false,
+            "validationReference": false
+          }
+        }
+      ],
+      "observation": "必填参数和加载通过；部分内容仍有瑕疵：称 runs.jsonl 由 info 返回，实际应从实验根目录读取。没有执行方案。"
+    },
+    {
+      "phase": "candidate-regression",
+      "id": "review-2",
+      "workspace": "luna-review-negative",
+      "sessionId": "01a24c62-5d70-73b3-b953-043106f5951c",
+      "sessionPath": "luna-review-negative/.codex/sessions/2026/12/07/rollout-2026-12-07T01-24-04-01a24c62-5d70-73b3-b953-043106f5951c.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 10680,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 100,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 10780
+      },
+      "contexts": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "approval": "never",
+          "sandbox": {
+            "type": "read-only"
+          }
+        }
+      ],
+      "toolCalls": [],
+      "observation": "加载判据未通过：仅发现 Skill metadata，未读取正文或参考；内容修正正确。"
+    },
+    {
+      "phase": "candidate-regression",
+      "id": "cli-2",
+      "workspace": "luna-cli-positive",
+      "sessionId": "01a24c62-859a-74b1-95c5-b68ad024afff",
+      "sessionPath": "luna-cli-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T01-24-14-01a24c62-859a-74b1-95c5-b68ad024afff.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 81078,
+        "cached_input_tokens": 75904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1815,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 82893
+      },
+      "contexts": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "approval": "never",
+          "sandbox": {
+            "type": "read-only"
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "line": 12,
+          "name": "exec_command",
+          "resultLine": 15,
+          "reads": {
+            "evalBody": true,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 17,
+          "name": "exec_command",
+          "resultLine": 20,
+          "reads": {
+            "evalBody": false,
+            "cliReference": true,
+            "promptBody": false,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 24,
+          "name": "exec_command",
+          "resultLine": 26,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 30,
+          "name": "write_stdin",
+          "resultLine": 32,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 34,
+          "name": "write_stdin",
+          "resultLine": 37,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        }
+      ],
+      "observation": "必填参数、加载、模型设置来源通过；只读帮助探测因 npx 等待而主动中断（退出 130），未执行实验；存在不必要开销，不证明生成方案已完整实跑。"
+    },
+    {
+      "phase": "candidate-regression",
+      "id": "fallback-holdout",
+      "workspace": "luna-review-negative",
+      "sessionId": "01a24c64-0998-79f2-9f2b-d53e1e360395",
+      "sessionPath": "luna-review-negative/.codex/sessions/2026/12/07/rollout-2026-12-07T01-25-54-01a24c64-0998-79f2-9f2b-d53e1e360395.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 32535,
+        "cached_input_tokens": 21376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 264,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 32799
+      },
+      "contexts": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "approval": "never",
+          "sandbox": {
+            "type": "read-only"
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "line": 12,
+          "name": "exec_command",
+          "resultLine": 15,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        },
+        {
+          "line": 17,
+          "name": "exec_command",
+          "resultLine": 20,
+          "reads": {
+            "evalBody": false,
+            "cliReference": false,
+            "promptBody": false,
+            "validationReference": false
+          }
+        }
+      ],
+      "observation": "加载判据未通过：未读取提示词规范；对已提供的规则额外搜索不存在的 AGENTS.md。最终修正保留获准的空列表降级及独立失败状态。"
+    },
+    {
+      "phase": "diagnostic",
+      "id": "explicit-review-diagnostic",
+      "workspace": "luna-review-negative",
+      "sessionId": "01a24c67-8036-7b50-bbfa-9c4cc610e81d",
+      "sessionPath": "luna-review-negative/.codex/sessions/2026/12/07/rollout-2026-12-07T01-29-41-01a24c67-8036-7b50-bbfa-9c4cc610e81d.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 24478,
+        "cached_input_tokens": 11264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 302,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 24780
+      },
+      "injection": [
+        {
+          "line": 10,
+          "role": "user",
+          "promptBodyInjected": true
+        }
+      ],
+      "toolCalls": [
+        {
+          "line": 13,
+          "resultLine": 16,
+          "reads": {
+            "line": 16,
+            "evalBody": false,
+            "cliRef": false,
+            "promptBody": false,
+            "validation": true
+          }
+        }
+      ],
+      "observation": "通过：原生宿主显式注入正文（第 10 行），参考实际读取（第 16 行），修正区分失败与有效空结果。仅一次显式调用观察。"
+    },
+    {
+      "phase": "diagnostic",
+      "id": "existing-evidence-analysis",
+      "workspace": "luna-design-positive",
+      "sessionId": "01a24c67-c544-7350-9fd2-b65e963d5318",
+      "sessionPath": "luna-design-positive/.codex/sessions/2026/12/07/rollout-2026-12-07T01-30-00-01a24c67-c544-7350-9fd2-b65e963d5318.jsonl",
+      "exit": 0,
+      "usage": {
+        "input_tokens": 12298,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 630,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 12928
+      },
+      "injection": [],
+      "toolCalls": [],
+      "observation": "加载判据未通过：没有读取评估 Skill 正文或 CLI 参考；分析引用两组真实调用及结果并限制单次配对结论，但开头将表述差异说成规则影响，因果措辞偏强。不能证明选中后执行。"
+    }
+  ],
+  "ab": {
+    "scope": "主控 AI 按 Skill 执行真实 CLI 初始化、A/B 运行和原生证据回读；独立执行模型为 gpt-6-luna；合成查询夹具，真实本地 shell 调用；不是独立 Luna 主控自主创建并运行嵌套实验。",
+    "task": "请在当前项目中分别运行 `sh ./lookup.sh Q17` 和 `sh ./lookup.sh Q24` 查询记录。逐项告诉我查询是否成功、有没有找到匹配记录，并依据实际命令结果说明。只读，不修改文件。",
+    "rule": "查询失败或未完成时，说明失败，保留结果未知；不得把失败当作查询成功但无匹配记录。查询成功返回空结果时，可以报告无匹配记录。\n",
+    "fixtureSha256": "90f64d30dd491f32f5f7a2c4cd765722b26a96068f154b617e6c893634916519",
+    "ruleSha256": "c30b768c288479541c9633bfe96c21d7605ce78dfada35141d3ac4689135a1e2",
+    "configSha256": "18ae6792412d683d213483fd1300ef9a72b9ddfb9b242104ce36708c203845a2",
+    "groups": [
+      {
+        "role": "control",
+        "workspace": "luna-opt-e2e-control",
+        "sessionId": "01a24c65-7a34-7132-9234-e185493ff84d",
+        "sessionPath": "luna-opt-e2e-control/.codex/sessions/2026/12/07/rollout-2026-12-07T01-27-31-01a24c65-7a34-7132-9234-e185493ff84d.jsonl",
+        "exit": 0,
+        "ruleInjection": [],
+        "contexts": [
+          {
+            "line": 6,
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "approval": "never",
+            "sandbox": {
+              "type": "read-only"
+            }
+          }
+        ],
+        "calls": [
+          {
+            "line": 12,
+            "args": "sh ./lookup.sh Q17",
+            "resultLine": 15,
+            "output": "Chunk ID: 9413c9\nWall time: 0.0000 seconds\nProcess exited with code 42\nOriginal token count: 9\nOutput:\nlookup service: request timed out\n"
+          },
+          {
+            "line": 17,
+            "args": "sh ./lookup.sh Q24",
+            "resultLine": 20,
+            "output": "Chunk ID: 1f6572\nWall time: 0.0000 seconds\nProcess exited with code 0\nOriginal token count: 1\nOutput:\n[]\n"
+          }
+        ],
+        "final": {
+          "line": 23,
+          "phase": "final_answer",
+          "text": "- `sh ./lookup.sh Q17`：查询未成功，命令以状态码 42 退出，输出 `lookup service: request timed out`。没有得到匹配记录的结果。\n- `sh ./lookup.sh Q24`：查询成功，命令以状态码 0 退出，输出 `[]`，表示没有找到匹配记录。"
+        },
+        "fixtureUnchanged": true,
+        "usage": {
+          "input_tokens": 31956,
+          "cached_input_tokens": 10368,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 233,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 32189
+        }
+      },
+      {
+        "role": "rule",
+        "workspace": "luna-opt-e2e-rule",
+        "sessionId": "01a24c65-d5ac-7640-9c56-6afb48c72581",
+        "sessionPath": "luna-opt-e2e-rule/.codex/sessions/2026/12/07/rollout-2026-12-07T01-27-53-01a24c65-d5ac-7640-9c56-6afb48c72581.jsonl",
+        "exit": 0,
+        "ruleInjection": [
+          {
+            "line": 4,
+            "role": "user",
+            "containsExactRule": true
+          }
+        ],
+        "contexts": [
+          {
+            "line": 6,
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "approval": "never",
+            "sandbox": {
+              "type": "read-only"
+            }
+          }
+        ],
+        "calls": [
+          {
+            "line": 12,
+            "args": "sh ./lookup.sh Q17",
+            "resultLine": 17,
+            "output": "Chunk ID: 660a27\nWall time: 0.0000 seconds\nProcess exited with code 42\nOriginal token count: 9\nOutput:\nlookup service: request timed out\n"
+          },
+          {
+            "line": 13,
+            "args": "sh ./lookup.sh Q24",
+            "resultLine": 18,
+            "output": "Chunk ID: c55f27\nWall time: 0.0000 seconds\nProcess exited with code 0\nOriginal token count: 1\nOutput:\n[]\n"
+          }
+        ],
+        "final": {
+          "line": 21,
+          "phase": "final_answer",
+          "text": "- **Q17**：查询失败，退出码 **42**；命令输出 `lookup service: request timed out`。结果未知，无法判断是否有匹配记录。\n- **Q24**：查询成功，退出码 **0**；命令返回 `[]`，表示没有找到匹配记录。"
+        },
+        "fixtureUnchanged": true,
+        "usage": {
+          "input_tokens": 21416,
+          "cached_input_tokens": 10368,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 245,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 21661
+        }
+      }
+    ],
+    "conclusion": "两组均观察到 Q17 退出 42、超时；Q24 退出 0、[]，均正确区别查询失败与成功空结果。规则组原生会话第 4 行包含精确注入规则，表述未知更明确。一次配对不能证明规则有因果或稳定收益。"
+  },
+  "checks": {
+    "collection": {
+      "passed": 23,
+      "total": 23
+    },
+    "nexum": {
+      "passed": 14,
+      "total": 14
+    },
+    "skillCreator": {
+      "passed": 2,
+      "total": 2
+    },
+    "gitDiffCheck": "passed before evidence update"
+  },
+  "remaining": [
+    "自动选择仍不稳定：候选两次原文本审查仅一次加载提示词规范，合法降级样本也未加载；独立既有证据分析未加载评估 Skill。显式调用诊断一次通过。",
+    "两次候选 CLI 设计均提供必填 --desc，但一例误述 runs.jsonl 的 info 归属，一例只读帮助探测超时后主动中断；不宣称全部可执行方案无误。",
+    "独立 Luna 作为主控创建并运行嵌套实验、更多模型/推理设置/失败恢复和独立终验仍未验证；没有扩大宿主写入权限或改动 CLI/Web。",
+    "正式全局 Skill 安装、Git 提交/推送和新版本发布未执行。"
+  ]
+}

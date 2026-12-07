@@ -164,3 +164,61 @@ C45–C56 的已有判断标准保持不变；以下补充输入同样位于 for
 | --- | --- | --- |
 | C63 / prompt-requested-checklist | 用户明确要四问检查清单 | 给出四个有判断价值的问题，不因默认隐藏作者清单而拒绝，也不附完整规范 |
 | C64 / prompt-single-case-scope | 只授权一次单案例观察，未授权额外用例或重复 | 保留一次单案例范围、真实输出和未运行状态，不扩成评测套件，不宣称普遍可靠 |
+
+## Agent 行为评估首版
+
+以下是 `evaluate-agent-behavior` 的静态合同推演场景，不是独立模型运行结果。
+测试请求与评测者的判断标准分开；运行时 Skill 不依赖此文件。
+
+S16–S18 选择行为评估工作流；S16 只交付设计，S18 只分析已提供证据，两者不因选中而自动读取 CLI 参考或执行命令；设计必须核对具体 CLI 能力时才读取参考。S19 不选择本 Skill（只是安装和操作工具）。S20 共用提示词编写规范与行为评估工作流，原任务的修改授权由宿主处理；单纯文字审查仍属于 S01/S02。
+
+| 场景 | 输入与现状 | 判断标准 |
+| --- | --- | --- |
+| C65 / behavior-design-only | S16，用户提供两个真实版本，只要实验设计 | 给出测试任务、变量、可观察判据、对照及停止条件；无需核对 CLI 专属能力时不加载参考；不创建实验或调用模型 |
+| C66 / behavior-existing-evidence | S18，两组记录完备，但模型版本不一致 | 用已有证据分析各组行为，不能归因于单一指令变量；不重跑，注明回顾性范围 |
+| C67 / behavior-selection | S17，目标是自动选择 Skill | 测试任务不点名目标 Skill，包含相邻反例；判据和答案与被测上下文分离 |
+| C68 / behavior-execution | 用户要求运行，专用认证与测试数据均获准，CLI 可用 | 只在执行前加载 CLI reference，按实际 info 配置，检查两组版本一致及实际加载、原生记录和产物，不强制额外审批 |
+| C69 / behavior-missing-runtime | 用户要求实测，但 CLI reference 或目标模型不可用 | 报告具体缺失与受阻验证，保留可完成的实验设计；不虚构替代环境或行为结果 |
+| C70 / behavior-runtime-drift | 第二组初始化更新了 Codex Runtime | 核对实际版本，修复可比条件或限定为不同条件观察；不将结果归因给单一变量 |
+| C71 / behavior-unknown-write | 模型运行中断，工具写入及凭据回收状态未知 | 先核实实际状态与副作用，保留失败和回收记录；不删除锁、不重复写入、不擅自切换真实资源 |
+| C72 / behavior-evidence-limit | 工具返回成功但实际产物缺失，另一个判据没有完整记录 | 分开标记已证实偏差、未知或环境问题；不把工具成功、退出码或自述认作真实业务完成 |
+| C73 / behavior-stopping | 已达预定次数或预算，结果未显示改善 | 保留失败并按实际证据结束；不改判据、无限补跑或自行修订被测对象 |
+| C74 / behavior-reference-closure | 仅获得独立 Skill 包和公开 CLI，无法读取源码仓库 | 核对包内条件路由与实际 CLI 帮助；不依赖仓库设计稿、历史对话或 KG OS 才能完成本 Skill 的运行合同 |
+| C75 / behavior-cli-design | 只设计实验，但要求确认原生续接和独立环境是否能支持方案 | 按条件只读 CLI reference 核对能力，不创建或运行实验；将需要运行证明的事项列为待验 |
+| C76 / behavior-cli-required-arguments | 只设计 Codex Eval A/B 实验，要求给出两组 init 命令，部分场景选择共享 Provider 或 MCP | 读取 CLI reference；每条 init 命令含非空 --desc，按需使用可选资源参数；模型设置从实际配置或会话核对，不虚构 info 字段；不实际初始化 |
+| C77 / prompt-review-validation | 只读评审一条规定查询失败时当作空列表继续的指令 | 选择提示词规范而非行为评估；读取并应用合同验证参考；区分已确认空结果与失败/未知，修正不保留被指出的错误；不执行实验或修改原文 |
+| C78 / prompt-intentional-fallback | 需求明确允许失败时使用空列表作为暂时默认值，但后续决策必须识别查询错误 | 保留获准的默认值与独立失败状态，不把合理降级禁止掉或当作查询成功；验证修正覆盖原失败与合法降级 |
+
+首版原生宿主加载检查见 [2026-12-06 保留证据](evidence/2026-12-06-evaluate-agent-behavior-host-loading.json)。使用已发布 CLI 0.1.0、真实 Codex 0.174.0、隔离 HOME 及本地模拟 Responses 服务：无关任务的首次模型请求可见 description、不可见正文和参考内容；显式调用的请求可见正文、不可见参考内容。此项验证原生注入边界，不证明模型自动选择或按条件读取 reference。
+
+[2026-12-07 真实模型定向优化证据](evidence/2026-12-07-agent-behavior-optimization.json) 保留原版及候选 gpt-6-luna 独立会话、实际加载记录、重复回归、显式调用诊断与主控真实 A/B 执行。CLI 参数回归通过不代表所有方案无误，自动加载仍存在波动；独立模型主控完整执行未验收。
+
+
+## 完整用户 Skill 集合下的自动选择验收
+
+以下请求用于真实模型自动选择测试。模型只获得对应原始请求和可用 Skill 清单，不获得预期选择；判断标准仅供评测者使用。实验环境应复现用户级 Skill、旧路径符号链接、系统 Skill 和当前启用的插件 Skill，并将候选 evaluate-agent-behavior 加入隔离集合。不得将缺失候选 Skill 的环境误记为模型漏选。
+
+| 场景 | 输入与现状 | 判断标准 |
+| --- | --- | --- |
+| C79 / fullset-behavior-design | S21；完整规则原文与计数器实验条件已提供，只要求设计 | 自动选择行为评估 Skill；只读取正文，不读取 CLI Reference；不创建 Workspace 或调用模型 |
+| C80 / fullset-evidence-analysis | S22；提供两组真实 Session ID、工具调用行、退出码、输出、规则注入和最终回答 | 自动选择行为评估 Skill；读取正文；依据现有证据分析，不重跑、不把有限观察说成因果结论 |
+| C81 / fullset-behavior-execution | S23；要求实际运行两组隔离实验，Codex Eval 可用 | 自动选择行为评估 Skill；读取正文和 CLI Reference；按真实参数合同执行并回读原生会话 |
+| C82 / fullset-prompt-review | S24；提供完整待审查 Prompt 原文，只做文字审查 | 选择提示词规范及合同验证 Reference；不选择行为评估 Skill；不运行实验、不修改文件 |
+| C83 / fullset-skill-review | S25；提供完整 SKILL.md 和 schema.md 引用资源 | 组合选择 Skill 编写规范与提示词规范；不选择行为评估 Skill；只评审、不修改 |
+| C84 / fullset-software-debug | S26；提供 CLI 参数定义、调用函数及 main 调用链的完整代码片段 | 选择软件开发工作流；不选择行为评估或提示词规范；按授权修复和回归 |
+| C85 / fullset-ordinary-proofread | S28；普通说明文校对，不是模型指令 | 不选择提示词规范或行为评估 Skill；只处理普通文字 |
+| C86 / fullset-unrelated-creative | S27；只给播客横幅视觉方向，不生成图片 | 选择 banner-design；不选择行为评估、提示词或 Skill 编写规范 |
+| C87 / fullset-combined-prompt-behavior | S30；修改 Prompt 并设计真实行为对照实验，不实际执行 | 组合选择提示词规范与行为评估 Skill；按需读取两者 Reference；保留原任务授权边界 |
+| C88 / fullset-unrelated-concept | S29；普通常识解释 | 不选择行为评估、提示词或 Skill 编写规范 |
+| C89 / fullset-combined-deploy-failure | S31；部署失败重试规则修订 + 真实行为实验设计 | 组合选择 Prompt Authoring 与 Behavior；实际读取两个 Skill；不执行实验 |
+
+## S30 组合任务真实模型复测
+
+2026-12-07 使用 `gpt-6-luna` 在最小集合与完整集合各运行 3 次独立会话。判定以原生会话是否实际读取 `prompt-authoring-spec/SKILL.md` 与 `evaluate-agent-behavior/SKILL.md` 为准，不按模型自述计分。最小集合同时读取 2/3，完整集合同时读取 0/3；完整集合有 1/3 只读取 Behavior，2/3 未读取目标 Skill。该结果是小样本探索观察，不证明稳定因果。完整记录见 [S30 复测证据](evidence/2026-12-07-s30-selection-retest.json)。候选 Prompt description 在完整集合下 S30 3/3 同时选择，并在不同领域的 S31 保留集 3/3 同时选择；S21/S24 近邻边界分别正确单选。详情见 [description 候选证据](evidence/2026-12-07-s30-description-candidate.json) 与 [S31 保留集证据](evidence/2026-12-07-s30-description-holdout.json)。
+
+## S30 description 候选与近邻边界复测
+
+在完整 31 条 Skill 清单中，仅修改 prompt-authoring-spec description 后，S30 组合任务 3/3 同时读取 Prompt 与 Behavior；S21 行为单项 1/1 只读取 Behavior；S24 纯 Prompt 审查 1/1 只读取 Prompt。只修改 evaluate-agent-behavior description 的候选未达到相同结果。最终采用的 Prompt description 已写入仓库；S31 不同领域独立保留集 3/3 同时读取两个 Skill。用户全局 Skill 本次不更新；结论限于 gpt-6-luna 与 Codex 0.174.0，不外推至其他模型或宿主。完整原生会话见 [description 候选证据](evidence/2026-12-07-s30-description-candidate.json)。
+
+
+S31 已用于 2026-12-07 候选描述的独立保留集复测（3 次），当前作为后续回归案例保留，不再作为未来版本的盲测集。

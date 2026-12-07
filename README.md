@@ -7,11 +7,12 @@
 
 | 当前要完成的结果 | Skill | 主要职责边界 |
 | --- | --- | --- |
-| 编写或评审模型指令 | [prompt-authoring-spec](skills/prompt-authoring-spec/SKILL.md) | 指令必要性、归属、表达与自检 guidance，宿主持有交付 |
+| 编写或评审模型指令 | [prompt-authoring-spec](skills/prompt-authoring-spec/SKILL.md) | 指令必要性、归属、表达与自检；同一请求还要验证 Agent 实际行为时，与 evaluate-agent-behavior 组合选择，宿主持有交付 |
 | 编写或评审 Skill | [skill-authoring-spec](skills/skill-authoring-spec/SKILL.md) | Skill 合同 guidance，与提示词规范共用 |
 | 开发、修复、评审软件项目，或维护需求、设计、计划、使用文档与 AGENTS | [develop-software](skills/develop-software/SKILL.md) | 通用工程工作流；按请求范围和包内条件资源执行 |
 | ChatGPT Web 通过 Nexum 访问环境、配置 Project 或发现/安装 Skill | [nexum-chatgpt-development](skills/nexum-chatgpt-development/SKILL.md) | 场景 guidance；宿主持有开发结果，不重复通用流程 |
 | 运营 Nexum 增长、渠道、社区和用户转化 | [nexum-operations](skills/nexum-operations/SKILL.md) | 运营工作流；产品开发仍由开发工作流负责 |
+| 设计、运行或分析 Agent 行为实验 | [evaluate-agent-behavior](skills/evaluate-agent-behavior/SKILL.md) | 行为评估工作流；同时修改或评审指令时与对应编写规范组合，纯文本审查仍属编写规范 |
 
 需求定义产品承诺，设计定义技术合同，计划安排工作与验收，指南说明使用，日志记录历史。
 目标项目已有目录和职责优先；其他项目示例不自动成为通用约定。
